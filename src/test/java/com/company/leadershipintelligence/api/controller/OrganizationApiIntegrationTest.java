@@ -105,6 +105,19 @@ class OrganizationApiIntegrationTest extends PostgresIntegrationTest {
     }
 
     @Test
+    void templateIdsBelongToTheirCompany() throws Exception {
+        organization("om-a", "sales");
+        organization("om-b", "sales");
+        calculate(admin(), "sales").andExpect(status().isOk());
+        calculate(everyOrganization("om-b", "ADMIN"), "sales").andExpect(status().isOk());
+
+        assertThat(jdbc.queryForList("select tenant_id || '/' || id from assessment_template order by 1", String.class))
+                .containsExactly("om-a/tpl-1", "om-b/tpl-1");
+        assertThat(jdbc.queryForList("select tenant_id || '/' || template_id || '/' || version from assessment_template_version order by 1", String.class))
+                .containsExactly("om-a/tpl-1/1", "om-b/tpl-1/1");
+    }
+
+    @Test
     void onlyAdministratorsChangeOrganizationsAndOnlyWithinTheirReach() throws Exception {
         organization("om-a", "org-1", "org-2");
         for (String role : List.of("ENGINEERING_LEADER", "ANALYST", "VIEWER")) {

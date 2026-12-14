@@ -34,7 +34,7 @@ public class AssessmentStore {
     /** Creates the template an assessment refers to on first use. Its organization must already exist (decision D75). */
     @Transactional
     public void register(String tenantId, String templateId, int templateVersion) {
-        jdbc.update("insert into assessment_template (id, tenant_id, name) values (?, ?, ?) on conflict (id) do nothing",
+        jdbc.update("insert into assessment_template (id, tenant_id, name) values (?, ?, ?) on conflict (tenant_id, id) do nothing",
                 templateId, tenantId, templateId);
         jdbc.update("insert into assessment_template_version (template_id, version, tenant_id) values (?, ?, ?) on conflict do nothing",
                 templateId, templateVersion, tenantId);
