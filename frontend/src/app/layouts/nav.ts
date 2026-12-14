@@ -1,6 +1,6 @@
 import { canManageAssessments, canReadConfiguration, isPlatformAdmin, isRespondent, type Principal } from '@/services/auth/principal';
 
-export type NavIcon = 'dashboard' | 'compare' | 'tenants' | 'questionnaires' | 'runs' | 'people' | 'answer' | 'configuration' | 'reports' | 'members' | 'tokens' | 'audit';
+export type NavIcon = 'dashboard' | 'compare' | 'tenants' | 'questionnaires' | 'runs' | 'people' | 'answer' | 'configuration' | 'reports' | 'members' | 'tokens' | 'audit' | 'organizations';
 
 export interface NavItem {
   to: string;
@@ -31,6 +31,7 @@ export function navItems(principal: Principal | null): NavItem[] {
   ];
   if (canManageAssessments(principal)) {
     items.push(
+      { to: '/organizations', label: 'Organizations', icon: 'organizations' },
       { to: '/questionnaires', label: 'Questionnaires', icon: 'questionnaires' },
       { to: '/assessment-runs', label: 'Assessment runs', icon: 'runs' },
       { to: '/people', label: 'People', icon: 'people' },

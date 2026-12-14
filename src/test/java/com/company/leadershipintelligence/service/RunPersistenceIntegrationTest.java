@@ -66,7 +66,9 @@ class RunPersistenceIntegrationTest extends PostgresIntegrationTest {
     @BeforeEach
     void platformDefault() {
         tenant("run-a");
+        organization("run-a", "org-1");
         tenant("run-b");
+        organization("run-b", "org-b");
         activatePlatform(ConfigurationSamples.sampleText());
     }
 
@@ -320,7 +322,6 @@ class RunPersistenceIntegrationTest extends PostgresIntegrationTest {
         assertThat(count("select count(*) from assessment where tenant_id = 'run-a'")).isZero();
         assertThat(count("select count(*) from assessment_snapshot where tenant_id = 'run-a'")).isZero();
         assertThat(count("select count(*) from scoring_run where tenant_id = 'run-a'")).isZero();
-        assertThat(count("select count(*) from organization where tenant_id = 'run-a'")).isZero();
     }
 
     @Test
@@ -341,7 +342,7 @@ class RunPersistenceIntegrationTest extends PostgresIntegrationTest {
         assertThatThrownBy(() -> calculate(a)).hasMessageContaining("simulated failure");
         for (String table : List.of("assessment", "assessment_snapshot", "assessment_answer", "scoring_run", "scoring_dimension_result",
                 "scoring_contribution", "scoring_pattern_evaluation", "scoring_pattern_evidence", "scoring_imbalance_result",
-                "scoring_penalty_result", "organization", "assessment_template")) {
+                "scoring_penalty_result", "assessment_template")) {
             assertThat(count("select count(*) from " + table + " where tenant_id = 'run-a'")).as(table).isZero();
         }
     }
@@ -376,7 +377,7 @@ class RunPersistenceIntegrationTest extends PostgresIntegrationTest {
     void concurrentIdenticalScoringRequestsProduceExactlyOneRun() throws Exception {
         String assessmentId = "asm-concurrent";
         String snapshotId = "snp-concurrent";
-        assessmentStore.register("run-a", "org-1", "tpl-1", 1);
+        assessmentStore.register("run-a", "tpl-1", 1);
         assessmentStore.insertAssessment(new AssessmentRow(assessmentId, "run-a", "org-1", "tpl-1", 1, "COMPLETED", clock.instant()));
         assessmentStore.insertSnapshot(new SnapshotRow(snapshotId, "run-a", assessmentId, 1, "unused"), List.of(
                 new AnswerRow("Q01", "2"), new AnswerRow("Q02", "\"OFTEN\""), new AnswerRow("Q03", "true"),

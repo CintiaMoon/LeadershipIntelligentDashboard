@@ -106,6 +106,10 @@ The bundled file is an initial, unvalidated proposal: its contents, the choices 
 
 Tenants are created by the platform administrator in the product (see above) or through `POST /api/v1/platform/tenants`. To try the bundled configuration locally without the `dev` profile: `docker compose up -d postgres mailpit redis`, run `LIS_BOOTSTRAP_ADMIN_EMAIL=you@example.test mvn spring-boot:run` (with `SPRING_MAIL_HOST=localhost SPRING_MAIL_PORT=1025`), open the reset link that arrives in Mailpit (http://localhost:8025), set a password, sign in and create a tenant (the `dev` profile would seed two demo tenants and use its own sample instead).
 
+## Upgrading to organization management (decision D75)
+
+Flyway V16 changes the key of `organization` to company and id, and creates any organization a company already refers to (assessments, runs, teams, member and token lists, configuration layers), so existing data keeps working. Take a backup first. **API clients must now create an organization (`POST /api/v1/organizations`) before they score or staff it**; a new id is otherwise 404.
+
 ## Verifying a deployment
 
 1. `GET /actuator/health` returns `UP`.

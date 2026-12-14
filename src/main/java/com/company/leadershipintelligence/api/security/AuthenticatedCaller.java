@@ -13,7 +13,7 @@ import java.util.Set;
  * @param tenantId         the company, or null for the platform administrator
  * @param roles            the roles held in that company (tenant roles, {@code RESPONDENT}), or {@code PLATFORM_ADMIN}
  * @param organizationIds  the organizations reached; with {@code allOrganizations} the ones that exist now
- * @param allOrganizations not limited to a list: a new organization may be named (organizations are created by first use)
+ * @param allOrganizations not limited to a list: may create organizations (decision D75)
  */
 public record AuthenticatedCaller(String subject, String email, String tenantId, Set<String> roles, Set<String> organizationIds, boolean allOrganizations) {
 

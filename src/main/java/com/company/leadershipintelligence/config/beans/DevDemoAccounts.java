@@ -44,6 +44,8 @@ public class DevDemoAccounts implements ApplicationRunner {
 
     static final List<Demo> ACCOUNTS = List.of(
             new Demo("owner", "Demo owner", false, "demo-tenant", List.of("OWNER"), List.of("org-1", "org-2")),
+            // no organization list: the one demo person who can create organizations (decision D75)
+            new Demo("company-owner", "Demo company owner", false, "demo-tenant", List.of("OWNER"), List.of()),
             new Demo("admin", "Demo administrator", false, "demo-tenant", List.of("ADMIN"), List.of("org-1", "org-2")),
             new Demo("leader", "Demo engineering leader", false, "demo-tenant", List.of("ENGINEERING_LEADER"), List.of("org-1", "org-2")),
             new Demo("analyst", "Demo analyst", false, "demo-tenant", List.of("ANALYST"), List.of("org-1", "org-2")),
@@ -95,6 +97,11 @@ public class DevDemoAccounts implements ApplicationRunner {
     private boolean create(Demo demo) {
         if (demo.tenant() != null) {
             jdbc.update("insert into tenant (id, name) values (?, ?) on conflict do nothing", demo.tenant(), demo.tenant());
+            // on every start: an organization is only ever created on purpose (decision D75), so the demo ones are created here
+            for (String organization : demo.organizations()) {
+                jdbc.update("insert into organization (id, tenant_id, name) values (?, ?, ?) on conflict (tenant_id, id) do nothing",
+                        organization, demo.tenant(), organization);
+            }
         }
         UUID id = UUID.randomUUID();
         if (!users.insertVerified(id, demo.email(), demo.display(), hasher.hash(PASSWORD), demo.platformAdmin(), clock.instant())) {

@@ -65,7 +65,9 @@ class EndToEndJourneyIntegrationTest extends PostgresIntegrationTest {
     @Test
     void aTenantOverrideChangesFutureScoringOnlyAndOnlyForThatTenant() throws Exception {
         tenant("e2e-a");
+        organization("e2e-a", "org-1");
         tenant("e2e-b");
+        organization("e2e-b", "org-b");
         Caller platform = Caller.platform("ops");
         ConfigurationVersionView base = configurations.createDraft(platform, ConfigurationTarget.platform(), "p", ConfigurationSamples.sampleText());
         configurations.submitForValidation(platform, base.id());

@@ -192,6 +192,7 @@ class InitialConfigurationLoaderIntegrationTest extends PostgresIntegrationTest 
     @Test
     void scoresAnAssessmentWithTheBundledConfigurationFromEmptyToResult() throws Exception {
         tenant("init-a");
+        organization("init-a", "org-1");
         loader(BUNDLED, Mode.IF_MISSING).load();
 
         ObjectNode good = request();
@@ -222,6 +223,7 @@ class InitialConfigurationLoaderIntegrationTest extends PostgresIntegrationTest 
     @Test
     void scoresAnOrganizationAndItsTeamsFromMemberAnswersWithTheBundledConfiguration() throws Exception {
         tenant("init-a");
+        organization("init-a", "org-1");
         loader(BUNDLED, Mode.IF_MISSING).load();
 
         ObjectNode body = request();

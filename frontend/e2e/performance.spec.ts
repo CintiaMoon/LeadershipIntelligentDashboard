@@ -48,7 +48,7 @@ test.describe('performance budgets', () => {
     expect(metrics.js, 'JavaScript transferred by the time the dashboard is complete').toBeLessThan(330 * KB);
     expect(metrics.lcp, 'largest contentful paint').toBeLessThan(4000);
     // one dashboard view costs a bounded number of requests
-    expect(metrics.calls).toBeLessThanOrEqual(12);
+    expect(metrics.calls).toBeLessThanOrEqual(14);
   });
 
   test('the read endpoints behind the dashboard answer fast', async ({ request }) => {

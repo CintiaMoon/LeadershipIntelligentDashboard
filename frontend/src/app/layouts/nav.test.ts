@@ -8,7 +8,7 @@ const labels = (p: Principal | null) => navItems(p).map((i) => i.label);
 describe('navItems', () => {
   it('gives owners and administrators the dashboard, the comparison and everything that manages assessments', () => {
     for (const role of ['OWNER', 'ADMIN'] as const) {
-      expect(labels(tenant(role))).toEqual(['Dashboard', 'Compare', 'Reports', 'Questionnaires', 'Assessment runs', 'People', 'Configuration', 'Members', 'API tokens', 'Security audit']);
+      expect(labels(tenant(role))).toEqual(['Dashboard', 'Compare', 'Reports', 'Organizations', 'Questionnaires', 'Assessment runs', 'People', 'Configuration', 'Members', 'API tokens', 'Security audit']);
     }
   });
 

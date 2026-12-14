@@ -1,5 +1,6 @@
 package com.company.leadershipintelligence.service.identity;
 
+import com.company.leadershipintelligence.service.organization.OrganizationService;
 import com.company.leadershipintelligence.domain.exception.ScoringErrorCode;
 import com.company.leadershipintelligence.domain.exception.ScoringException;
 import com.company.leadershipintelligence.domain.identity.TokenRoles;
@@ -43,8 +44,11 @@ public class ApiTokenService {
     private final AuthRateLimiter limiter;
     private final SecurityAudit audit;
     private final Clock clock;
+    private final OrganizationService companyOrganizations;
 
-    public ApiTokenService(ApiTokenStore tokens, MembershipService memberships, TokenCodec codec, AuthRateLimiter limiter, SecurityAudit audit, Clock clock) {
+    public ApiTokenService(ApiTokenStore tokens, MembershipService memberships, TokenCodec codec, AuthRateLimiter limiter, SecurityAudit audit, Clock clock,
+                           OrganizationService companyOrganizations) {
+        this.companyOrganizations = companyOrganizations;
         this.tokens = tokens;
         this.memberships = memberships;
         this.codec = codec;
@@ -77,6 +81,9 @@ public class ApiTokenService {
         if (!reach.isEmpty() && (organizations.isEmpty() || !reach.containsAll(organizations))) {
             throw invalid("A token cannot reach organizations that the person who creates it cannot reach.");
         }
+        companyOrganizations.firstUnknown(tenantId, organizations).ifPresent(id -> {
+            throw invalid("There is no organization with the id " + id + ".");
+        });
         if (tokens.countUsable(tenantId, now) >= MAX_USABLE) {
             throw invalid("The company already has " + MAX_USABLE + " usable tokens; revoke one first.");
         }

@@ -246,11 +246,12 @@ class MembershipApiIntegrationTest extends PostgresIntegrationTest {
 
     @Test
     void aMembershipWithoutAnOrganizationListReachesEveryOrganizationIncludingNewOnes() throws Exception {
-        // the owner of a new company has no organizations yet and must be able to create the first one by naming it
+        // an owner without an organization list creates an organization and reaches it at once
         SessionClient owner = signedIn("owner@example.com");
         member("acme", "owner@example.com", "ACTIVE", "OWNER");
         String organization = "org-" + co;
         owner.inCompany("acme");
+        assertThat(status(owner.post("/api/v1/organizations", Map.of("id", organization, "name", "New unit")))).isEqualTo(201);
         assertThat(status(owner.post("/api/v1/teams", Map.of("organizationId", organization, "name", "Platform")))).isEqualTo(201);
         assertThat(owner.get("/api/v1/teams").getResponse().getContentAsString()).contains("Platform");
         assertThat(status(owner.get("/api/v1/organizations/" + organization + "/dashboard"))).isNotEqualTo(403);
@@ -277,6 +278,7 @@ class MembershipApiIntegrationTest extends PostgresIntegrationTest {
     void aMembershipWithAnOrganizationListStaysLimitedToIt() throws Exception {
         SessionClient b = signedIn("ana@example.com");
         UUID membership = member("acme", "ana@example.com", "ACTIVE", "ADMIN");
+        organization("acme", "org-1-" + co);
         restrictTo(membership, "org-1-" + co);
         b.inCompany("acme");
         MvcResult other = b.post("/api/v1/teams", Map.of("organizationId", "org-2-" + co, "name", "Elsewhere"));

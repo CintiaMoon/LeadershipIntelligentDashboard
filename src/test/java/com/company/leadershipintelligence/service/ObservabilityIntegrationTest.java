@@ -63,7 +63,9 @@ class ObservabilityIntegrationTest extends PostgresIntegrationTest {
     @BeforeEach
     void setup() {
         tenant("api-obs");
+        organization("api-obs", "org-1");
         tenant("api-obs-b");
+        organization("api-obs-b", "org-1");
         Caller platform = Caller.platform("ops");
         ConfigurationVersionView draft = configurations.createDraft(platform, ConfigurationTarget.platform(), "platform", ConfigurationSamples.sampleText());
         configurations.submitForValidation(platform, draft.id());

@@ -50,7 +50,9 @@ class AnswersApiIntegrationTest extends PostgresIntegrationTest {
     @BeforeEach
     void platformDefault() {
         tenant("ans-a");
+        organization("ans-a", "org-1", "org-2");
         tenant("ans-b");
+        organization("ans-b", "org-1");
         Caller platform = Caller.platform("ops");
         ConfigurationVersionView draft = configurations.createDraft(platform, ConfigurationTarget.platform(), "platform", ConfigurationSamples.sampleText());
         configurations.submitForValidation(platform, draft.id());

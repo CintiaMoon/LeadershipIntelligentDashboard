@@ -150,8 +150,8 @@ class ApiTokenApiIntegrationTest extends AccountFlowTest {
         assertThat(status(denied)).isEqualTo(403);
         assertThat(code(body(denied))).isEqualTo("ACCESS_DENIED");
         // a state-changing call needs no CSRF token: it is not an ambient credential
-        MvcResult write = bearerPost(admin, "/api/v1/teams", Map.of("organizationId", "no-such-org", "name", "T"));
-        assertThat(status(write)).as("a token without an organization list may name a new organization").isEqualTo(201);
+        MvcResult write = bearerPost(admin, "/api/v1/organizations", Map.of("id", "made-by-token", "name", "Made by a token"));
+        assertThat(status(write)).as("a token without an organization list may create an organization").isEqualTo(201);
     }
 
     @Test

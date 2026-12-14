@@ -55,6 +55,7 @@ public abstract class AccountFlowTest extends PostgresIntegrationTest {
         jdbc.execute("truncate app_user, spring_session, spring_session_attributes, security_audit_event cascade");
         jdbc.update("insert into tenant (id, name) values ('acme', 'Acme Corp') on conflict do nothing");
         jdbc.update("insert into tenant (id, name) values ('globex', 'Globex') on conflict do nothing");
+        organization("acme", "org-1", "org-2");
     }
 
     protected SessionClient browser() {

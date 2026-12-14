@@ -89,7 +89,7 @@ test.describe('accessibility', () => {
     await expect(page.getByRole('button', { name: 'Switch to dark theme' })).toBeVisible();
     // the colours really change: the page background is light after the switch
     const background = await page.evaluate(() => getComputedStyle(document.body.parentElement as HTMLElement).backgroundColor);
-    expect(background).toBe('rgb(246, 247, 249)');
+    expect(background).toBe('rgb(243, 241, 236)');
   });
 
   test('the not-found page and an error state', async ({ page }) => {

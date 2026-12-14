@@ -73,7 +73,9 @@ class ConfigurationManagementIntegrationTest extends PostgresIntegrationTest {
     @BeforeEach
     void platformDefault() {
         tenant("cm-a");
+        organization("cm-a", "org-1", "org-2");
         tenant("cm-b");
+        organization("cm-b", "org-b");
         Caller ops = Caller.platform("ops");
         ConfigurationVersionView draft = configurations.createDraft(ops, ConfigurationTarget.platform(), "platform", ConfigurationSamples.sampleText());
         configurations.submitForValidation(ops, draft.id());

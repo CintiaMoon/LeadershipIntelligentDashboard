@@ -25,6 +25,7 @@ const GROUPS: { title: string; accounts: Demo[] }[] = [
     title: 'Company demo-tenant (organizations org-1 and org-2)',
     accounts: [
       { name: 'owner', label: 'Owner', roles: 'Everything in the company' },
+      { name: 'company-owner', label: 'Company owner', roles: 'Owner of every organization; can create new ones' },
       { name: 'admin', label: 'Administrator', roles: 'Manages members, tokens, questionnaires, roster' },
       { name: 'leader', label: 'Engineering leader', roles: 'Scores assessments, reads results' },
       { name: 'analyst', label: 'Analyst', roles: 'Reads results, answers and the configuration' },

@@ -25,6 +25,7 @@ export const queryKeys = {
   questionnaire: (id: string, version?: number) => ['lis', 'questionnaire', id, version ?? 'current'] as const,
   teams: (org?: string) => ['lis', 'teams', org ?? 'all'] as const,
   teamsAll: ['lis', 'teams'] as const,
+  organizations: ['lis', 'organizations'] as const,
   people: (team?: string) => ['lis', 'people', team ?? 'all'] as const,
   peopleAll: ['lis', 'people'] as const,
   assessmentRuns: (params: { organizationId?: string; status?: string }) => ['lis', 'assessment-runs', params] as const,

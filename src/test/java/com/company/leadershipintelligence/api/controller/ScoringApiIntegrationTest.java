@@ -63,7 +63,9 @@ class ScoringApiIntegrationTest extends PostgresIntegrationTest {
     @BeforeEach
     void platformDefault() {
         tenant("api-a");
+        organization("api-a", "org-1");
         tenant("api-b");
+        organization("api-b", "org-b");
         Caller platform = Caller.platform("ops");
         ConfigurationVersionView draft = configurations.createDraft(platform, ConfigurationTarget.platform(), "platform", ConfigurationSamples.sampleText());
         configurations.submitForValidation(platform, draft.id());

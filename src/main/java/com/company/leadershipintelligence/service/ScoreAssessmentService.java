@@ -1,5 +1,6 @@
 package com.company.leadershipintelligence.service;
 
+import com.company.leadershipintelligence.service.organization.OrganizationService;
 import com.company.leadershipintelligence.config.properties.EngineProperties;
 import com.company.leadershipintelligence.domain.enums.ResponseScope;
 import com.company.leadershipintelligence.domain.enums.RunStatus;
@@ -80,10 +81,13 @@ public class ScoreAssessmentService {
     private final ScoringMetrics metrics;
     private final ScoringLog log;
     private final AccessAuditStore accessAudit;
+    private final OrganizationService organizations;
 
     public ScoreAssessmentService(AssessmentStore assessments, ScoringRunStore runs, RunRecorder recorder,
                                   EffectiveConfigurationService effective, ScoringOrchestrator engine, EngineProperties properties,
-                                  Clock clock, ScoringMetrics metrics, ScoringLog log, AccessAuditStore accessAudit) {
+                                  Clock clock, ScoringMetrics metrics, ScoringLog log, AccessAuditStore accessAudit,
+                                  OrganizationService organizations) {
+        this.organizations = organizations;
         this.metrics = metrics;
         this.log = log;
         this.accessAudit = accessAudit;
@@ -113,6 +117,7 @@ public class ScoreAssessmentService {
             throw new ScoringException(ScoringErrorCode.TENANT_ACCESS_DENIED, "unknown tenant");
         }
         requireCompleted(command.status(), command.completedAt());
+        organizations.requireActive(command.tenantId(), command.organizationId().value());
 
         Instant started = clock.instant();
         AssessmentId assessmentId = new AssessmentId("asm-" + UUID.randomUUID());
@@ -176,6 +181,7 @@ public class ScoreAssessmentService {
             bindReusedRun(tenant.value(), idempotencyKey, requestHash, existing.get());
             return view(existing.get());
         }
+        organizations.requireActive(tenant, loaded.assessment().organizationId());
         return executeAndStore(tenant, loaded, configuration, "SCORE", "DEFAULT", idempotencyKey, requestHash, identity);
     }
 
@@ -193,6 +199,7 @@ public class ScoreAssessmentService {
     private ScoringRunView doRecalculate(TenantId tenant, AssessmentId assessmentId, UUID explicitVersionId, OrganizationScope scope) {
         Loaded loaded = load(tenant, assessmentId);
         scope.require(loaded.assessment().organizationId());
+        organizations.requireActive(tenant, loaded.assessment().organizationId());
         EffectiveConfiguration configuration = explicitVersionId == null
                 ? effective.resolve(tenant, loaded.organization(), loaded.assessment().templateId())
                 : effective.resolveExplicit(tenant, explicitVersionId);

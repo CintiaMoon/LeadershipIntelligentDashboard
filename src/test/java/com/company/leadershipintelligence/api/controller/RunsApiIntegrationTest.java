@@ -54,7 +54,9 @@ class RunsApiIntegrationTest extends PostgresIntegrationTest {
     @BeforeEach
     void setUp() throws Exception {
         tenant("qa");
+        organization("qa", "org-1", "org-2");
         tenant("qb");
+        organization("qb", "org-1");
         Caller platform = Caller.platform("ops");
         ConfigurationVersionView draft = configurations.createDraft(platform, ConfigurationTarget.platform(), "platform", ConfigurationSamples.sampleText());
         configurations.submitForValidation(platform, draft.id());
@@ -175,9 +177,21 @@ class RunsApiIntegrationTest extends PostgresIntegrationTest {
         mvc.perform(get("/api/v1/people").with(other)).andExpect(jsonPath("$.length()").value(0));
         mvc.perform(post("/api/v1/people").with(other).contentType(MediaType.APPLICATION_JSON)
                 .content("{\"teamId\":\"" + teamA + "\",\"name\":\"Mallory\",\"email\":\"m@x.test\"}")).andExpect(status().isNotFound());
-        // the same organization id belongs to the first tenant, so the second cannot put a team in it
-        mvc.perform(post("/api/v1/teams").with(other).contentType(MediaType.APPLICATION_JSON).content("{\"organizationId\":\"org-1\",\"name\":\"Mine\"}"))
-                .andExpect(status().isForbidden());
+        // only the first tenant has org-2, so to the second it does not exist
+        RequestPostProcessor reaching = user("qb", List.of("org-2"), null, "ADMIN");
+        mvc.perform(post("/api/v1/teams").with(reaching).contentType(MediaType.APPLICATION_JSON).content("{\"organizationId\":\"org-2\",\"name\":\"Mine\"}"))
+                .andExpect(status().isNotFound()).andExpect(jsonPath("$.code").value("ORGANIZATION_NOT_FOUND"));
+    }
+
+    @Test
+    void anOrganizationWithAnOpenRunCannotBeArchived() throws Exception {
+        people(teamA, 3, "Alpha");
+        JsonNode run = body(mvc.perform(post("/api/v1/runs").with(admin()).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"name\":\"Open\",\"organizationId\":\"org-1\",\"questionnaireId\":\"" + questionnaire + "\",\"teamIds\":[\"" + teamA + "\"]}"))
+                .andExpect(status().isCreated()));
+        assertThat(run.at("/run/status").asText()).isEqualTo("OPEN");
+        mvc.perform(post("/api/v1/organizations/org-1/archive").with(admin())).andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("ORGANIZATION_HAS_OPEN_RUNS"));
     }
 
     // ---------------- starting a run ----------------

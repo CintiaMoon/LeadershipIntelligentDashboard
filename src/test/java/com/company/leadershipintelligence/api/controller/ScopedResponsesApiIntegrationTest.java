@@ -51,7 +51,9 @@ class ScopedResponsesApiIntegrationTest extends PostgresIntegrationTest {
     @BeforeEach
     void platformDefault() {
         tenant("sc-a");
+        organization("sc-a", "org-1", "org-2");
         tenant("sc-b");
+        organization("sc-b", "org-1");
         Caller platform = Caller.platform("ops");
         ConfigurationVersionView draft = configurations.createDraft(platform, ConfigurationTarget.platform(), "platform", ConfigurationSamples.sampleText());
         configurations.submitForValidation(platform, draft.id());

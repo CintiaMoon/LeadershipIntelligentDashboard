@@ -244,6 +244,17 @@ class MemberApiIntegrationTest extends AccountFlowTest {
     }
 
     @Test
+    void aMemberOrTokenCannotBeLimitedToAnOrganizationThatDoesNotExist() throws Exception {
+        SessionClient owner = owner();
+        owner.inCompany("acme");
+        MvcResult member = owner.post("/api/v1/members", Map.of("email", "typo@example.com", "roles", List.of("VIEWER"), "organizationIds", List.of("org-l")));
+        assertThat(status(member)).isEqualTo(422);
+        assertThat(code(owner.body(member))).isEqualTo("INVALID_MEMBER");
+        MvcResult token = owner.post("/api/v1/api-tokens", Map.of("name", "typo", "role", "VIEWER", "organizationIds", List.of("org-l")));
+        assertThat(status(token)).isEqualTo(422);
+    }
+
+    @Test
     void anApiTokenCannotManageMembers() throws Exception {
         SessionClient owner = owner();
         String secret = createToken(owner, "acme", Map.of("name", "ci", "role", "ADMIN")).get("secret").asText();

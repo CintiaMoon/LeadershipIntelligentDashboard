@@ -71,6 +71,7 @@ class ScoringStatementCountIntegrationTest extends PostgresIntegrationTest {
     @Test
     void theNumberOfStatementsDoesNotGrowWithTheNumberOfAnswers() {
         tenant("count-t");
+        organization("count-t", "org-1");
         activate(documentWithQuestions(50));
         statementsFor(0); // warm the configuration cache so only the per-run work is measured
         long small = statementsFor(0);

@@ -12,6 +12,7 @@ const TOP: Record<string, string> = {
   reports: 'Reports',
   questionnaires: 'Questionnaires',
   people: 'People',
+  organizations: 'Organizations',
   'assessment-runs': 'Assessment runs',
   configuration: 'Configuration',
   respond: 'My assessments',

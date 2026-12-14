@@ -1,8 +1,9 @@
-import { screen } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { screen, waitFor } from '@testing-library/react';
+import { http, HttpResponse } from 'msw';
+import { setupServer } from 'msw/node';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useSession } from '@/stores/session';
-import { acme, ana, signedIn } from '@/tests/session';
+import { acme, ana, API, configureSession, signedIn } from '@/tests/session';
 import { renderRoutes } from '@/tests/utils';
 import { AppLayout } from './AppLayout';
 import { navItems } from './nav';
@@ -10,8 +11,15 @@ import { principalFor } from '@/services/auth/principal';
 
 const routes = [{ path: '/', element: <AppLayout />, children: [{ path: 'dashboard', element: <p>page body</p> }] }];
 
+// without an answer the header falls back to the organizations of the membership
+const server = setupServer(http.get(`${API}/organizations`, () => new HttpResponse(null, { status: 503 })));
+beforeAll(() => server.listen({ onUnhandledFrame: 'bypass' }));
+afterEach(() => server.resetHandlers());
+afterAll(() => server.close());
+
 beforeEach(() => {
-  useSession.setState({ organizationId: null, extraOrganizations: [] });
+  configureSession();
+  useSession.setState({ organizationId: null });
   return () => vi.unstubAllEnvs();
 });
 
@@ -23,30 +31,21 @@ describe('AppLayout with the application accounts', () => {
     expect(screen.getByRole('link', { name: 'Switch company' })).toHaveAttribute('href', '/companies');
     expect(screen.getByRole('link', { name: 'Ana Silva' })).toHaveAttribute('href', '/account');
     expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['org-1', 'org-2']);
-    expect(screen.queryByRole('button', { name: 'New organization' })).not.toBeInTheDocument();
   });
 
-  it('lets a member who is not limited to a list name a new organization', async () => {
-    renderRoutes(routes, { route: '/dashboard', auth: signedIn({ company: acme(['OWNER'], [], true) }) });
-    expect(screen.getByLabelText('Organization')).toBeDisabled();
-    await userEvent.click(screen.getByRole('button', { name: 'New organization' }));
-    await userEvent.type(screen.getByLabelText('Organization id'), ' org-new ');
-    await userEvent.click(screen.getByRole('button', { name: 'Use' }));
-    expect(useSession.getState().organizationId).toBe('org-new');
-    expect(screen.getByLabelText('Organization')).toHaveValue('org-new');
-    expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['org-new']);
-  });
-
-  it('keeps the existing organizations beside a new one', async () => {
-    renderRoutes(routes, { route: '/dashboard', auth: signedIn({ company: acme(['OWNER'], ['org-1'], true) }) });
-    await userEvent.click(screen.getByRole('button', { name: 'New organization' }));
-    await userEvent.type(screen.getByLabelText('Organization id'), 'org-2{Enter}');
-    expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['org-1', 'org-2']);
-  });
-
-  it('does not offer a new organization to a member who is limited to a list', () => {
-    renderRoutes(routes, { route: '/dashboard', auth: signedIn({ company: acme(['ADMIN'], ['org-1'], false) }) });
-    expect(screen.queryByRole('button', { name: 'New organization' })).not.toBeInTheDocument();
+  it('shows the names of the organizations, archived ones marked and last, and selects an active one', async () => {
+    server.use(
+      http.get(`${API}/organizations`, () =>
+        HttpResponse.json([
+          { id: 'org-old', name: 'Old unit', status: 'ARCHIVED' },
+          { id: 'sales', name: 'Sales', status: 'ACTIVE' },
+        ]),
+      ),
+    );
+    renderRoutes(routes, { route: '/dashboard', auth: signedIn({ company: acme(['VIEWER'], ['org-old', 'sales']) }) });
+    expect(await screen.findByRole('option', { name: 'Old unit (archived)' })).toBeInTheDocument();
+    expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['Sales', 'Old unit (archived)']);
+    await waitFor(() => expect(useSession.getState().organizationId).toBe('sales'));
   });
 
   it('freezes the top bar and shows where the page sits', () => {

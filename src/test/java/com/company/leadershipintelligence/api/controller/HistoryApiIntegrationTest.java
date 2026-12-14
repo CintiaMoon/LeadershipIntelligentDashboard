@@ -49,6 +49,7 @@ class HistoryApiIntegrationTest extends PostgresIntegrationTest {
     @BeforeEach
     void platformDefault() {
         tenant("hist-a");
+        organization("hist-a", "org-1", "org-2");
         tenant("hist-b");
         Caller platform = Caller.platform("ops");
         ConfigurationVersionView draft = configurations.createDraft(platform, ConfigurationTarget.platform(), "platform", ConfigurationSamples.sampleText());
@@ -168,14 +169,14 @@ class HistoryApiIntegrationTest extends PostgresIntegrationTest {
     }
 
     @Test
-    void calculateRefusesAnOrganizationThatBelongsToAnotherTenantAndStoresNothing() throws Exception {
+    void calculateRefusesAnOrganizationThisCompanyDoesNotHaveAndStoresNothing() throws Exception {
         calculate(admin(), "org-1", "tpl-1", "1", ANSWERS);
 
         String body = "{\"assessment\":{\"organizationId\":\"org-1\",\"templateId\":\"tpl-b\",\"templateVersion\":\"1\","
                 + "\"status\":\"COMPLETED\",\"completedAt\":\"2026-11-01T09:00:00Z\"},\"inputs\":" + ANSWERS + "}";
         mvc.perform(post("/api/v1/calculate").with(user("hist-b", List.of("org-1"), "ADMIN")).contentType(MediaType.APPLICATION_JSON).content(body))
-                .andExpect(status().isForbidden())
-                .andExpect(jsonPath("$.code").value("ORGANIZATION_ACCESS_DENIED"));
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("ORGANIZATION_NOT_FOUND"));
 
         for (String table : List.of("assessment", "assessment_snapshot", "assessment_answer", "scoring_run", "assessment_template")) {
             assertThat(jdbc.queryForObject("select count(*) from " + table + " where tenant_id = 'hist-b'", Integer.class)).as(table).isZero();

@@ -49,7 +49,9 @@ class ConfigurationApiIntegrationTest extends PostgresIntegrationTest {
     @BeforeEach
     void platformDefault() {
         tenant("ca-a");
+        organization("ca-a", "org-1");
         tenant("ca-b");
+        organization("ca-b", "org-b");
         Caller ops = Caller.platform("ops");
         ConfigurationVersionView draft = configurations.createDraft(ops, ConfigurationTarget.platform(), "platform", ConfigurationSamples.sampleText());
         configurations.submitForValidation(ops, draft.id());

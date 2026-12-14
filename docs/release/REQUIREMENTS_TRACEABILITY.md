@@ -183,3 +183,10 @@ Requested after the first release run: a builder for questionnaires, assessment 
 | Who has not finished is visible to administrators, with a notice about small teams | participant list, `COMPLETION_NOTICE` | `RunPages.test`, `RunsApiIntegrationTest` (audited) | DONE |
 | Restyle the whole application like the mock-ups | design tokens, sidebar layout, theme toggle, brand constant | `tokens.test`, `theme.test`, `AppLayout.test`, `accessibility.spec` (both themes) | DONE (differences in limitation 48) |
 | Reminders, e-mail, reopening a run, free-text display, retention of the roster | not built | | NOT DONE (limitations 43, 44 and 46) |
+
+## Organization management (decision D75)
+
+| Requirement | Implementation | Tests | Status |
+|---|---|---|---|
+| Organizations are created on purpose, renamed, archived and restored; ids are per company | `OrganizationService`, `OrganizationController`, V16, Organizations screen | `OrganizationApiIntegrationTest`, `OrganizationsPage.test` | DONE |
+| An archived organization takes nothing new and keeps its history | `OrganizationService.requireActive` at every write | `OrganizationApiIntegrationTest`, `RunsApiIntegrationTest` (open run) | DONE |
