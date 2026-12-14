@@ -1,4 +1,5 @@
 import { screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { buildRoutes } from '@/app/router/router';
 import { anonymous } from '@/tests/session';
@@ -16,6 +17,12 @@ describe('the landing page at the root of the site', () => {
   it('is not the page a visitor reaches at any other address: the application still asks for a sign-in', () => {
     renderRoutes(buildRoutes(), { route: '/dashboard', auth: anonymous });
     expect(screen.queryByRole('heading', { level: 1, name: /really led/i })).not.toBeInTheDocument();
+  });
+
+  it.each(['/login', '/register'])('can be returned to from %s', async (route) => {
+    renderRoutes(buildRoutes(), { route, auth: anonymous });
+    await userEvent.click(screen.getByRole('link', { name: 'Back to home' }));
+    expect(await screen.findByRole('heading', { level: 1, name: /really led/i })).toBeInTheDocument();
   });
 
   it('does not offer the test accounts in a normal build', () => {

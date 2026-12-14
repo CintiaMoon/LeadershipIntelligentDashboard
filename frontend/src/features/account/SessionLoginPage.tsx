@@ -4,6 +4,7 @@ import { useAuth } from '@/app/providers/auth-context';
 import { Button } from '@/components/ui/Button';
 import { identityApi, describeAuthError } from '@/services/api/identity';
 import { AuthShell, Notice, PasswordField, TextField } from './AuthShell';
+import { HomeLink } from './HomeLink';
 import { goTo, safeReturn } from './navigation';
 
 /** Signing in with an email address and a password (decisions D65, D67). Every failure reads the same on purpose. */
@@ -42,6 +43,7 @@ export function SessionLoginPage() {
 
   return (
     <AuthShell
+      back={<HomeLink />}
       title="Sign in"
       subtitle="An organizational diagnostic, not an individual performance rating."
       footer={
