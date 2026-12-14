@@ -31,14 +31,20 @@ public class AssessmentStore {
         return count != null && count > 0;
     }
 
+    /** Creates what the assessment refers to on first use; false, with nothing written, when the organization id belongs to another tenant. */
     @Transactional
-    public void register(String tenantId, String organizationId, String templateId, int templateVersion) {
+    public boolean register(String tenantId, String organizationId, String templateId, int templateVersion) {
         jdbc.update("insert into organization (id, tenant_id, name) values (?, ?, ?) on conflict (id) do nothing",
                 organizationId, tenantId, organizationId);
+        Integer own = jdbc.queryForObject("select count(*) from organization where id = ? and tenant_id = ?", Integer.class, organizationId, tenantId);
+        if (own == null || own == 0) {
+            return false;
+        }
         jdbc.update("insert into assessment_template (id, tenant_id, name) values (?, ?, ?) on conflict (id) do nothing",
                 templateId, tenantId, templateId);
         jdbc.update("insert into assessment_template_version (template_id, version, tenant_id) values (?, ?, ?) on conflict do nothing",
                 templateId, templateVersion, tenantId);
+        return true;
     }
 
     @Transactional

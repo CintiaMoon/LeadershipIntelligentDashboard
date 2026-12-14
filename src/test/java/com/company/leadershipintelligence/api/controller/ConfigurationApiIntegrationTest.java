@@ -146,7 +146,9 @@ class ConfigurationApiIntegrationTest extends PostgresIntegrationTest {
                 + "\"completedAt\":\"2026-11-01T09:00:00Z\"},\"inputs\":" + ANSWERS + "}";
         mvc.perform(post("/api/v1/calculate").with(ADMIN).contentType(MediaType.APPLICATION_JSON).content(request)).andExpect(status().isOk())
                 .andExpect(jsonPath("$.configurationVersion").value("platform_default:v1|tenant:v1"));
-        mvc.perform(post("/api/v1/calculate").with(user("ca-b", "admin-b", "ADMIN")).contentType(MediaType.APPLICATION_JSON).content(request)).andExpect(status().isOk())
+        RequestPostProcessor otherTenant = TestCallers.caller("admin-b", "ca-b", List.of("org-b"), null, List.of("ADMIN"));
+        mvc.perform(post("/api/v1/calculate").with(otherTenant).contentType(MediaType.APPLICATION_JSON).content(request.replace("org-1", "org-b")))
+                .andExpect(status().isOk())
                 .andExpect(jsonPath("$.configurationVersion").value("platform_default:v1"));
     }
 

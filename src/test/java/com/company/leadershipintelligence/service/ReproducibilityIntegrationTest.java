@@ -45,7 +45,7 @@ class ReproducibilityIntegrationTest extends PostgresIntegrationTest {
     }
 
     private ScoringRunView calculate(String tenant) {
-        return scoring.calculate(new CalculateCommand(new TenantId(tenant), new OrganizationId("org-1"), "tpl-1", 1, "COMPLETED",
+        return scoring.calculate(new CalculateCommand(new TenantId(tenant), new OrganizationId("org-" + tenant), "tpl-1", 1, "COMPLETED",
                 Instant.parse("2026-11-01T09:00:00Z"), INPUTS, null));
     }
 

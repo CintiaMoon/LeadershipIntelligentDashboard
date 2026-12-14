@@ -314,7 +314,7 @@ class ConfigurationManagementIntegrationTest extends PostgresIntegrationTest {
         assessment("cm-a", "org-1", 2);
         assessment("cm-a", "org-1", 4);
         assessment("cm-a", "org-1", 5);
-        assessment("cm-b", "org-1", 1);   // another tenant's: never read
+        assessment("cm-b", "org-b", 1);   // another tenant's: never read
         Manager admin = tenantManager("cm-a", "admin-1", "org-1");
         int runsBefore = jdbc.queryForObject("select count(*) from scoring_run", Integer.class);
 
@@ -439,7 +439,7 @@ class ConfigurationManagementIntegrationTest extends PostgresIntegrationTest {
     @Test
     void aTenantApprovalChangesTheScoresOfThatTenantOnlyAndHistoryIsNotRewritten() throws Exception {
         assessment("cm-a", "org-1", 2);
-        assessment("cm-b", "org-1", 2);
+        assessment("cm-b", "org-b", 2);
         BigDecimal historic = jdbc.queryForObject("select final_score from scoring_run where tenant_id = 'cm-a'", BigDecimal.class);
         Manager adminA = tenantManager("cm-a", "admin-a", "org-1");
         Manager approverA = tenantManager("cm-a", "owner-a", "org-1");
@@ -450,7 +450,7 @@ class ConfigurationManagementIntegrationTest extends PostgresIntegrationTest {
         review.approve(approverA, draft.id(), "Our teams weigh health most.", null, "Expert review, Oct 2026", null);
 
         assessment("cm-a", "org-1", 2);
-        assessment("cm-b", "org-1", 2);
+        assessment("cm-b", "org-b", 2);
         List<BigDecimal> a = jdbc.queryForList("select final_score from scoring_run where tenant_id = 'cm-a' order by seq", BigDecimal.class);
         List<BigDecimal> b = jdbc.queryForList("select final_score from scoring_run where tenant_id = 'cm-b' order by seq", BigDecimal.class);
         assertThat(a.get(0)).isEqualByComparingTo(historic);

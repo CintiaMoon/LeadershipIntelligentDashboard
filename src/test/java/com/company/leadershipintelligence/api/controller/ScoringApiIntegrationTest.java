@@ -322,7 +322,8 @@ class ScoringApiIntegrationTest extends PostgresIntegrationTest {
         mvc.perform(get("/api/v1/assessments/" + assessment + "/score").with(tenantB)).andExpect(status().isNotFound());
         mvc.perform(get("/api/v1/scoring-runs/" + run + "/explanation").with(tenantB)).andExpect(status().isNotFound());
         // tenant B's own request works and does not touch tenant A's data
-        calculate(tenantB);
+        mvc.perform(post("/api/v1/calculate").with(user("api-b", List.of("org-b"), "ADMIN")).contentType(MediaType.APPLICATION_JSON)
+                .content(body("org-b", "COMPLETED", INPUTS))).andExpect(status().isOk());
         assertThat(count("select count(*) from scoring_run where tenant_id = 'api-a'")).isEqualTo(1);
     }
 

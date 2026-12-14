@@ -1,5 +1,7 @@
 package com.company.leadershipintelligence.service;
 
+import com.company.leadershipintelligence.domain.exception.ScoringErrorCode;
+import com.company.leadershipintelligence.domain.exception.ScoringException;
 import com.company.leadershipintelligence.repository.persistence.entity.AnswerRow;
 import com.company.leadershipintelligence.repository.persistence.entity.AssessmentRow;
 import com.company.leadershipintelligence.repository.persistence.entity.NewFailedRun;
@@ -39,7 +41,9 @@ public class RunRecorder {
     public void recordCalculation(String tenantId, String organizationId, String templateId, int templateVersion,
                                   AssessmentRow assessment, SnapshotRow snapshot, List<AnswerRow> answers, NewRun run,
                                   List<NewRun> teamRuns) {
-        assessments.register(tenantId, organizationId, templateId, templateVersion);
+        if (!assessments.register(tenantId, organizationId, templateId, templateVersion)) {
+            throw new ScoringException(ScoringErrorCode.ORGANIZATION_ACCESS_DENIED, "the caller cannot access this organization");
+        }
         assessments.insertAssessment(assessment);
         assessments.insertSnapshot(snapshot, answers);
         runs.insert(run);

@@ -56,7 +56,7 @@ class HistoryApiIntegrationTest extends PostgresIntegrationTest {
         configurations.activate(platform, draft.id(), new Approval("approver", null));
     }
 
-    private static RequestPostProcessor user(String tenant, List<String> organizations, String... roles) {
+    private static RequestPostProcessor user(String tenant, List<String> organizations, String... roles) {
         return TestCallers.caller("user-1", tenant, organizations, null, List.of(roles));
     }
 
@@ -165,6 +165,21 @@ class HistoryApiIntegrationTest extends PostgresIntegrationTest {
         mvc.perform(get("/api/v1/scoring-runs/compare?baseRunId=" + inOrg2.get("scoringRunId").asText() + "&runId="
                 + inOrg2.get("scoringRunId").asText()).with(otherTenant)).andExpect(status().isNotFound());
         mvc.perform(get("/api/v1/scoring-runs")).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void calculateRefusesAnOrganizationThatBelongsToAnotherTenantAndStoresNothing() throws Exception {
+        calculate(admin(), "org-1", "tpl-1", "1", ANSWERS);
+
+        String body = "{\"assessment\":{\"organizationId\":\"org-1\",\"templateId\":\"tpl-b\",\"templateVersion\":\"1\","
+                + "\"status\":\"COMPLETED\",\"completedAt\":\"2026-11-01T09:00:00Z\"},\"inputs\":" + ANSWERS + "}";
+        mvc.perform(post("/api/v1/calculate").with(user("hist-b", List.of("org-1"), "ADMIN")).contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("ORGANIZATION_ACCESS_DENIED"));
+
+        for (String table : List.of("assessment", "assessment_snapshot", "assessment_answer", "scoring_run", "assessment_template")) {
+            assertThat(jdbc.queryForObject("select count(*) from " + table + " where tenant_id = 'hist-b'", Integer.class)).as(table).isZero();
+        }
     }
 
     @Test

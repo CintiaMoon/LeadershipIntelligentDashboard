@@ -82,7 +82,9 @@ class RunPersistenceIntegrationTest extends PostgresIntegrationTest {
     }
 
     private CalculateCommand command(TenantId tenant, List<ScoringInput> inputs, String key) {
-        return new CalculateCommand(tenant, new OrganizationId("org-1"), "tpl-1", 1, "COMPLETED", clock.instant(), inputs, key);
+        // an organization id belongs to one tenant, so each tenant names its own
+        String organization = tenant.equals(b) ? "org-b" : "org-1";
+        return new CalculateCommand(tenant, new OrganizationId(organization), "tpl-1", 1, "COMPLETED", clock.instant(), inputs, key);
     }
 
     private ScoringRunView calculate(TenantId tenant) {
