@@ -1,5 +1,8 @@
 import { lazy, Suspense } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
+import { useAuth } from '@/app/providers/auth-context';
+import { linkButtonClass } from '@/components/ui/Button';
+import { canManageAssessments } from '@/services/auth/principal';
 import { ResponsesPanel } from '@/components/responses/ResponsesPanel';
 import { LisHero } from '@/components/score/LisHero';
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/StateViews';
@@ -24,6 +27,7 @@ const GROUPS: GroupBy[] = ['dimension', 'severity', 'confidence'];
 
 export function DashboardPage() {
   const organizationId = useSession((s) => s.organizationId);
+  const { principal } = useAuth();
   const [params, setParams] = useSearchParams();
   const templateParam = params.get('template');
   const severityParam = params.get('severity');
@@ -49,7 +53,21 @@ export function DashboardPage() {
     );
 
   if (!organizationId) {
-    return <EmptyState title="No organization available" description="Your account is not linked to an organization yet." />;
+    // there are some, the header is still choosing one
+    if (principal && principal.organizations.length > 0) return <LoadingState label="Loading the organizations" />;
+    return canManageAssessments(principal) ? (
+      <EmptyState
+        title="No organization yet"
+        description="Add an organization to start assessing."
+        action={
+          <Link to="/organizations" className={linkButtonClass}>
+            Add an organization
+          </Link>
+        }
+      />
+    ) : (
+      <EmptyState title="No organization available" description="Ask an owner or administrator of your company to add one, or to give you access." />
+    );
   }
   if (data.dashboard.isPending) return <LoadingState label="Loading the dashboard" />;
   if (data.dashboard.isError) return <ErrorState error={data.dashboard.error} onRetry={() => void data.dashboard.refetch()} />;

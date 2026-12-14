@@ -41,7 +41,7 @@ class MemberServiceTest {
     private final MemberService service = new MemberService(store, mock(UserStore.class), access, mock(TokenCodec.class), mock(AccountMessages.class),
             mock(AuthRateLimiter.class), mock(SecurityAudit.class),
             new IdentityProperties(4, Duration.ofHours(24), Duration.ofHours(1), Duration.ofHours(8), "http://localhost", "no-reply@localhost", false, "",
-                    Duration.ofDays(7), ""), new TestClock());
+                    Duration.ofDays(7), ""), new TestClock(), mock(com.company.leadershipintelligence.service.organization.OrganizationService.class));
 
     private final UUID actorId = UUID.randomUUID();
     private final UUID targetId = UUID.randomUUID();

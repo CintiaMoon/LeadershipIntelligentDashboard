@@ -136,6 +136,9 @@ public class SecurityConfiguration {
                         // roster and assessment runs (decision D48): administrators only
                         .requestMatchers("/api/v1/teams", "/api/v1/teams/**", "/api/v1/people", "/api/v1/people/**", "/api/v1/runs", "/api/v1/runs/**")
                         .hasAnyRole(Role.OWNER.name(), Role.ADMIN.name())
+                        // organizations (decision D75): every company role reads them, administrators change them
+                        .requestMatchers(HttpMethod.POST, "/api/v1/organizations", "/api/v1/organizations/**").hasAnyRole(Role.OWNER.name(), Role.ADMIN.name())
+                        .requestMatchers(HttpMethod.PUT, "/api/v1/organizations/**").hasAnyRole(Role.OWNER.name(), Role.ADMIN.name())
                         // the respondent flow: the respondent role reaches this and nothing else
                         .requestMatchers("/api/v1/respond/**").hasRole(RespondentRole.RESPONDENT)
                         .requestMatchers(HttpMethod.POST, "/api/v1/calculate", "/api/v1/assessments/*/score",

@@ -39,14 +39,6 @@ public class RosterStore {
 
     // ---------------- teams ----------------
 
-    /** Makes sure the organization exists for this tenant; false when the id belongs to another tenant. */
-    @Transactional
-    public boolean ensureOrganization(String tenantId, String organizationId) {
-        jdbc.update("insert into organization (id, tenant_id, name) values (?, ?, ?) on conflict (id) do nothing", organizationId, tenantId, organizationId);
-        Integer own = jdbc.queryForObject("select count(*) from organization where id = ? and tenant_id = ?", Integer.class, organizationId, tenantId);
-        return own != null && own > 0;
-    }
-
     @Transactional
     public void insertTeam(String tenantId, String id, String organizationId, String name, Instant now) {
         jdbc.update("insert into team (id, tenant_id, organization_id, name, created_at) values (?, ?, ?, ?, ?)", id, tenantId, organizationId, name,

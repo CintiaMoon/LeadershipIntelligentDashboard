@@ -1,5 +1,6 @@
 package com.company.leadershipintelligence.service.identity;
 
+import com.company.leadershipintelligence.service.organization.OrganizationService;
 import com.company.leadershipintelligence.config.properties.IdentityProperties;
 import com.company.leadershipintelligence.domain.exception.ScoringErrorCode;
 import com.company.leadershipintelligence.domain.exception.ScoringException;
@@ -52,9 +53,12 @@ public class MemberService {
     private final SecurityAudit audit;
     private final IdentityProperties properties;
     private final Clock clock;
+    private final OrganizationService companyOrganizations;
 
     public MemberService(MembershipStore memberships, UserStore users, MembershipService access, TokenCodec codec, AccountMessages messages,
-                         AuthRateLimiter limiter, SecurityAudit audit, IdentityProperties properties, Clock clock) {
+                         AuthRateLimiter limiter, SecurityAudit audit, IdentityProperties properties, Clock clock,
+                         OrganizationService companyOrganizations) {
+        this.companyOrganizations = companyOrganizations;
         this.memberships = memberships;
         this.users = users;
         this.access = access;
@@ -81,6 +85,7 @@ public class MemberService {
         Set<String> roles = roles(rawRoles);
         requireMayGrant(actor, roles);
         Set<String> organizations = organizations(actor, rawOrganizations);
+        requireExisting(tenantId, organizations);
         limiter.checkInvitation(tenantId, email, client);
 
         Optional<UserRow> account = users.findByEmail(email);
@@ -118,6 +123,9 @@ public class MemberService {
             requireMayGrant(actor, roles);
         }
         Set<String> organizations = change.organizationIds() == null ? target.organizationIds() : organizations(actor, change.organizationIds());
+        if (change.organizationIds() != null) {
+            requireExisting(tenantId, organizations);
+        }
         MembershipStatus status = target.status();
         if (change.status() != null) {
             status = switch (change.status()) {
@@ -178,6 +186,12 @@ public class MemberService {
     }
 
     // ---------------- rules ----------------
+
+    private void requireExisting(String tenantId, Set<String> organizations) {
+        companyOrganizations.firstUnknown(tenantId, organizations).ifPresent(id -> {
+            throw invalid("There is no organization with the id " + id + ".");
+        });
+    }
 
     private CompanyMembership actor(UUID actorId, String tenantId) {
         return access.access(actorId, tenantId)

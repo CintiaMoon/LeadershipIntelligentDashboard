@@ -22,7 +22,7 @@ export interface Company {
   roles: string[];
   /** The organizations that exist and are reachable now. */
   organizationIds: string[];
-  /** Not limited to a list: a new organization may still be named. */
+  /** Not limited to a list: may create organizations. */
   allOrganizations: boolean;
 }
 

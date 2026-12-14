@@ -45,6 +45,7 @@ class ScopedRequiredQuestionIntegrationTest extends PostgresIntegrationTest {
     @BeforeEach
     void platformDefaultWithARequiredQuestion() throws Exception {
         tenant("rq-a");
+        organization("rq-a", "org-1");
         ObjectNode document = ConfigurationSamples.sampleDocument();
         ((ObjectNode) document.withArray("questions").get(0)).put("missingPolicy", "REQUIRED");
         Caller platform = Caller.platform("ops");

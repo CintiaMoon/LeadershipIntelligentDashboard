@@ -1,5 +1,6 @@
 package com.company.leadershipintelligence.service.runs;
 
+import com.company.leadershipintelligence.service.organization.OrganizationService;
 import com.company.leadershipintelligence.domain.enums.ConfigurationScope;
 import com.company.leadershipintelligence.domain.exception.ScoringErrorCode;
 import com.company.leadershipintelligence.domain.exception.ScoringException;
@@ -62,6 +63,7 @@ public class AssessmentRunService {
             + "who is missing, which the minimum number of responses per team does not prevent. Answers are never linked to a person.";
 
     private final RunStore runs;
+    private final OrganizationService organizations;
     private final RosterStore roster;
     private final QuestionnaireStore questionnaires;
     private final ScoreAssessmentService scoring;
@@ -71,7 +73,9 @@ public class AssessmentRunService {
     private final Clock clock;
 
     public AssessmentRunService(RunStore runs, RosterStore roster, QuestionnaireStore questionnaires, ScoreAssessmentService scoring,
+                                OrganizationService organizations,
                                 EffectiveConfigurationService effective, AccessAuditStore audit, ObjectMapper json, Clock clock) {
+        this.organizations = organizations;
         this.runs = runs;
         this.roster = roster;
         this.questionnaires = questionnaires;
@@ -106,6 +110,7 @@ public class AssessmentRunService {
     public AssessmentRunDetail start(TenantId tenant, OrganizationScope scope, String actor, String name, String organizationId, String questionnaireId,
                            List<String> teamIds, LocalDate dueDate) {
         scope.require(organizationId);
+        organizations.requireActive(tenant, organizationId);
         String cleanName = name == null ? "" : name.trim();
         if (cleanName.isEmpty() || cleanName.length() > 200) {
             throw invalid("a run needs a name of 1 to 200 characters");
@@ -133,9 +138,6 @@ public class AssessmentRunService {
         List<PersonRow> people = roster.activePeopleOf(tenant.value(), teams);
         if (people.isEmpty()) {
             throw invalid("the teams have no active people to ask");
-        }
-        if (!roster.ensureOrganization(tenant.value(), organizationId)) {
-            throw new ScoringException(ScoringErrorCode.ORGANIZATION_ACCESS_DENIED, "the caller cannot access this organization");
         }
         UUID id = UUID.randomUUID();
         runs.insertRun(tenant.value(), id, organizationId, cleanName, questionnaire.id(), version.version(), version.configurationVersionId(), dueDate,

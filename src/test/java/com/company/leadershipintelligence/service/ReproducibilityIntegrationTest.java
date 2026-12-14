@@ -45,7 +45,7 @@ class ReproducibilityIntegrationTest extends PostgresIntegrationTest {
     }
 
     private ScoringRunView calculate(String tenant) {
-        return scoring.calculate(new CalculateCommand(new TenantId(tenant), new OrganizationId("org-1"), "tpl-1", 1, "COMPLETED",
+        return scoring.calculate(new CalculateCommand(new TenantId(tenant), new OrganizationId("org-" + tenant), "tpl-1", 1, "COMPLETED",
                 Instant.parse("2026-11-01T09:00:00Z"), INPUTS, null));
     }
 
@@ -56,7 +56,9 @@ class ReproducibilityIntegrationTest extends PostgresIntegrationTest {
     @Test
     void identicalAssessmentsInDifferentTenantsGiveIdenticalFactsAndTraces() throws Exception {
         tenant("rep-a");
+        organization("rep-a", "org-rep-a");
         tenant("rep-b");
+        organization("rep-b", "org-rep-b");
         platformDefault();
         ScoringRunView a = calculate("rep-a");
         ScoringRunView b = calculate("rep-b");
@@ -69,6 +71,7 @@ class ReproducibilityIntegrationTest extends PostgresIntegrationTest {
     @Test
     void recalculatingMonthsLaterWithTheSameVersionsReproducesTheStoredTrace() throws Exception {
         tenant("rep-c");
+        organization("rep-c", "org-rep-c");
         platformDefault();
         ScoringRunView original = calculate("rep-c");
         clock.set(Instant.parse("2027-06-01T10:00:00Z"));

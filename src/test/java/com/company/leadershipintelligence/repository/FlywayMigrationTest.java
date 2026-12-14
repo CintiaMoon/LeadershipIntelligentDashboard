@@ -37,13 +37,13 @@ class FlywayMigrationTest extends PostgresIntegrationTest {
 
         var first = flyway.migrate();
         assertThat(first.success).isTrue();
-        assertThat(first.migrationsExecuted).isEqualTo(15);
+        assertThat(first.migrationsExecuted).isEqualTo(16);
         assertThat(flyway.migrate().migrationsExecuted).isZero();
         flyway.validate();
 
         try (Connection c = DriverManager.getConnection(url, POSTGRES.getUsername(), POSTGRES.getPassword())) {
             assertThat(query(c, "select version from flyway_schema_history where success order by installed_rank"))
-                    .containsExactly("1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15");
+                    .containsExactly("1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16");
             assertThat(query(c, "select table_name from information_schema.tables where table_schema = 'public'"))
                     .contains("tenant", "assessment", "assessment_answer", "assessment_snapshot", "scoring_configuration",
                             "scoring_configuration_version", "scoring_run", "scoring_dimension_result", "scoring_contribution",
@@ -98,8 +98,39 @@ class FlywayMigrationTest extends PostgresIntegrationTest {
     }
 
     @Test
+    void organizationMigrationGivesEveryCompanyItsOwnRowForWhatItAlreadyRefersTo() throws Exception {
+        String database = "flyway_organizations";
+        jdbc.execute("drop database if exists " + database);
+        jdbc.execute("create database " + database);
+        String url = POSTGRES.getJdbcUrl().replace("/" + POSTGRES.getDatabaseName(), "/" + database);
+        Flyway.configure().dataSource(url, POSTGRES.getUsername(), POSTGRES.getPassword()).locations("classpath:db/migration")
+                .target("15").load().migrate();
+
+        try (Connection c = DriverManager.getConnection(url, POSTGRES.getUsername(), POSTGRES.getPassword()); Statement s = c.createStatement()) {
+            s.execute("insert into tenant (id, name) values ('t', 't'), ('u', 'u')");
+            s.execute("insert into organization (id, tenant_id, name) values ('o', 't', 'Kept name')");
+            s.execute("insert into assessment_template (id, tenant_id, name) values ('tpl-u', 'u', 'tpl')");
+            s.execute("insert into assessment_template_version (template_id, version, tenant_id) values ('tpl-u', 1, 'u')");
+            // company u wrote into an organization that only company t has, as /calculate once allowed
+            s.execute("insert into assessment (id, tenant_id, organization_id, template_id, template_version, status, completed_at) "
+                    + "values ('a', 'u', 'o', 'tpl-u', 1, 'COMPLETED', now())");
+        }
+
+        Flyway.configure().dataSource(url, POSTGRES.getUsername(), POSTGRES.getPassword()).locations("classpath:db/migration").load().migrate();
+
+        try (Connection c = DriverManager.getConnection(url, POSTGRES.getUsername(), POSTGRES.getPassword()); Statement s = c.createStatement()) {
+            assertThat(query(c, "select tenant_id || '/' || id || '/' || name || '/' || status from organization order by tenant_id"))
+                    .containsExactly("t/o/Kept name/ACTIVE", "u/o/o/ACTIVE");
+            // a company can no longer refer to an organization it does not have
+            org.assertj.core.api.Assertions.assertThatThrownBy(() -> s.execute("insert into assessment (id, tenant_id, organization_id, "
+                    + "template_id, template_version, status, completed_at) values ('b', 'u', 'missing', 'tpl-u', 1, 'COMPLETED', now())"))
+                    .isInstanceOf(java.sql.SQLException.class).hasMessageContaining("fk_assessment_organization");
+        }
+    }
+
+    @Test
     void theApplicationSchemaIsTheMigratedSchema() {
         Integer applied = jdbc.queryForObject("select count(*) from flyway_schema_history where success", Integer.class);
-        assertThat(applied).isEqualTo(15);
+        assertThat(applied).isEqualTo(16);
     }
 }

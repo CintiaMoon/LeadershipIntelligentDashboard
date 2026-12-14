@@ -1,5 +1,6 @@
 package com.company.leadershipintelligence.service.roster;
 
+import com.company.leadershipintelligence.service.organization.OrganizationService;
 import com.company.leadershipintelligence.domain.exception.ScoringErrorCode;
 import com.company.leadershipintelligence.domain.exception.ScoringException;
 import com.company.leadershipintelligence.domain.valueobject.TenantId;
@@ -33,10 +34,12 @@ public class RosterService {
     private static final Pattern EMAIL = Pattern.compile("[^@\\s]+@[^@\\s]+\\.[^@\\s]+");
 
     private final RosterStore roster;
+    private final OrganizationService organizations;
     private final AccessAuditStore audit;
     private final Clock clock;
 
-    public RosterService(RosterStore roster, AccessAuditStore audit, Clock clock) {
+    public RosterService(RosterStore roster, AccessAuditStore audit, OrganizationService organizations, Clock clock) {
+        this.organizations = organizations;
         this.roster = roster;
         this.audit = audit;
         this.clock = clock;
@@ -57,9 +60,7 @@ public class RosterService {
     public TeamView createTeam(TenantId tenant, OrganizationScope scope, String organizationId, String name) {
         scope.require(organizationId);
         String clean = name(name, "a team");
-        if (!roster.ensureOrganization(tenant.value(), organizationId)) {
-            throw new ScoringException(ScoringErrorCode.ORGANIZATION_ACCESS_DENIED, "the caller cannot access this organization");
-        }
+        organizations.requireActive(tenant, organizationId);
         String id = "t-" + UUID.randomUUID().toString().replace("-", "").substring(0, 12);
         try {
             roster.insertTeam(tenant.value(), id, organizationId, clean, clock.instant());
@@ -95,6 +96,7 @@ public class RosterService {
     @Transactional
     public PersonView createPerson(TenantId tenant, OrganizationScope scope, String actor, String teamId, String name, String email) {
         TeamRow team = team(tenant, scope, teamId);
+        organizations.requireActive(tenant, team.organizationId());
         UUID id = UUID.randomUUID();
         try {
             roster.insertPerson(tenant.value(), id, team.id(), name(name, "a person"), email(email), true, clock.instant());
@@ -113,6 +115,10 @@ public class RosterService {
         PersonRow existing = roster.person(tenant.value(), personId).orElseThrow(RosterService::personNotFound);
         scope.require(existing.organizationId());
         TeamRow team = team(tenant, scope, teamId);
+        // someone can always be taken off the list; moving in or coming back needs an organization that takes new things
+        if (active && (!existing.active() || !team.id().equals(existing.teamId()))) {
+            organizations.requireActive(tenant, team.organizationId());
+        }
         try {
             roster.updatePerson(tenant.value(), personId, team.id(), name(name, "a person"), email(email), active, clock.instant());
         } catch (DuplicateKeyException e) {

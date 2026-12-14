@@ -44,6 +44,7 @@ class ConfigurationManagementSettingsIntegrationTest {
         @BeforeEach
         void platformDefault() {
             tenant("cs-a");
+            organization("cs-a", "org-1");
             Caller ops = Caller.platform("ops");
             ConfigurationVersionView draft = configurations.createDraft(ops, ConfigurationTarget.platform(), "platform", ConfigurationSamples.sampleText());
             configurations.submitForValidation(ops, draft.id());

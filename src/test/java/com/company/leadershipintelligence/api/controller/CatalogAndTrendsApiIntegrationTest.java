@@ -48,7 +48,9 @@ class CatalogAndTrendsApiIntegrationTest extends PostgresIntegrationTest {
     @BeforeEach
     void platformDefault() {
         tenant("cat-a");
+        organization("cat-a", "org-1", "org-2");
         tenant("cat-b");
+        organization("cat-b", "org-1");
         Caller platform = Caller.platform("ops");
         ConfigurationVersionView draft = configurations.createDraft(platform, ConfigurationTarget.platform(), "platform", ConfigurationSamples.sampleText());
         configurations.submitForValidation(platform, draft.id());

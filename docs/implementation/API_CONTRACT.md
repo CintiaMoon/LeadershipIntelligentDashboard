@@ -412,3 +412,26 @@ All the member endpoints need OWNER or ADMIN **with a session** (an API token is
 | `GET /api/v1/platform/security-audit` | platform administrator | the same for every event, with an optional `tenantId` filter |
 
 Events without a company (sign-ins, registrations, rate limits) are visible to the platform only. Every read is recorded as `SECURITY_AUDIT_READ`. **Retention** (`lis.security-audit.retention`, 400 days; `purge-enabled`, `purge-cron`): a daily job deletes events older than that and records `SECURITY_AUDIT_PURGED`; the table refuses every other update or delete (migration V14 lets the job's transaction delete, never update). **Anonymity:** answering a questionnaire writes no security or access event, and no audit or session row names a respondent next to a run or an answer (tests assert it); a respondent's own sign-in and sign-out are logged like anyone's.
+
+## 22. As implemented (organizations: decision D75)
+
+| Method | Path | Body | Result |
+|---|---|---|---|
+| GET | `/api/v1/organizations` | | `[{id, name, status, createdAt}]`, `status` `ACTIVE` or `ARCHIVED`, limited to the caller's organizations; every company role |
+| POST | `/api/v1/organizations` | `{id, name}` | 201; OWNER or ADMIN not limited to a list of organizations |
+| PUT | `/api/v1/organizations/{id}` | `{name}` | 200; OWNER or ADMIN within their organizations |
+| POST | `/api/v1/organizations/{id}/archive`, `/restore` | | 200; the same roles; repeating it changes nothing |
+
+`id` is 1 to 64 letters, digits, dots, underscores or hyphens starting with a letter or digit, permanent, and unique within the company. `name` is 1 to 200 characters.
+
+| Code | Status | When |
+|---|---|---|
+| `ORGANIZATION_NOT_FOUND` | 404 | the company has no such organization (also from `/calculate`, `/teams`, `/runs`, configuration drafts) |
+| `ORGANIZATION_ARCHIVED` | 409 | anything that would write into an archived organization |
+| `ORGANIZATION_ALREADY_EXISTS` | 409 | the company already uses the id |
+| `ORGANIZATION_HAS_OPEN_RUNS` | 409 | archiving while an assessment run is open |
+| `INVALID_ORGANIZATION` | 422 | a bad id or name |
+
+A caller limited to a list gets 403 `ORGANIZATION_ACCESS_DENIED` before any of these. Member invitations, member changes and API tokens refuse ids that do not exist (422).
+
+**Breaking change:** `/calculate`, team creation and run start no longer create an organization. Create it first.

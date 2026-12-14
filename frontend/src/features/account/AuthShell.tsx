@@ -5,10 +5,11 @@ import { Card } from '@/components/ui/Card';
 import { Field, inputClass } from '@/components/ui/Form';
 
 /** The frame of every page that is shown before there is a company: the mark, a title, and a card. */
-export function AuthShell({ title, subtitle, children, footer }: { title: string; subtitle?: ReactNode; children: ReactNode; footer?: ReactNode }) {
+export function AuthShell({ title, subtitle, children, footer, back }: { title: string; subtitle?: ReactNode; children: ReactNode; footer?: ReactNode; back?: ReactNode }) {
   return (
     <main className="mx-auto grid min-h-screen max-w-md place-items-center px-4 py-12">
       <div className="w-full space-y-6">
+        {back && <div>{back}</div>}
         <div className="text-center">
           <BrandMark className="mx-auto size-12" />
           <p className="mt-3 font-display text-lg font-semibold tracking-tight">{brand.productName}</p>

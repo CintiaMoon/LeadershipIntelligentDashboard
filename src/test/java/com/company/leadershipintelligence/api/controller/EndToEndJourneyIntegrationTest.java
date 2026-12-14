@@ -48,19 +48,26 @@ class EndToEndJourneyIntegrationTest extends PostgresIntegrationTest {
             + "{\"questionId\":\"Q02\",\"answer\":\"OFTEN\"},{\"questionId\":\"Q03\",\"answer\":true},"
             + "{\"questionId\":\"Q04\",\"answer\":\"only one key person\"},{\"questionId\":\"Q05\",\"answer\":80}]}";
 
+    /** An organization id belongs to one tenant, so each tenant names its own. */
+    private static String organizationOf(String tenant) {
+        return tenant.equals("e2e-a") ? "org-1" : "org-b";
+    }
+
     private static RequestPostProcessor admin(String tenant) {
-        return TestCallers.caller("user-1", tenant, List.of("org-1"), null, List.of("ADMIN"));
+        return TestCallers.caller("user-1", tenant, List.of(organizationOf(tenant)), null, List.of("ADMIN"));
     }
 
     private JsonNode calculate(String tenant) throws Exception {
-        return json.readTree(mvc.perform(post("/api/v1/calculate").with(admin(tenant)).contentType(MediaType.APPLICATION_JSON).content(BODY))
+        return json.readTree(mvc.perform(post("/api/v1/calculate").with(admin(tenant)).contentType(MediaType.APPLICATION_JSON).content(BODY.replace("org-1", organizationOf(tenant))))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
     }
 
     @Test
     void aTenantOverrideChangesFutureScoringOnlyAndOnlyForThatTenant() throws Exception {
         tenant("e2e-a");
+        organization("e2e-a", "org-1");
         tenant("e2e-b");
+        organization("e2e-b", "org-b");
         Caller platform = Caller.platform("ops");
         ConfigurationVersionView base = configurations.createDraft(platform, ConfigurationTarget.platform(), "p", ConfigurationSamples.sampleText());
         configurations.submitForValidation(platform, base.id());

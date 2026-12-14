@@ -1,5 +1,6 @@
 package com.company.leadershipintelligence.service;
 
+import com.company.leadershipintelligence.service.organization.OrganizationService;
 import com.company.leadershipintelligence.domain.enums.ConfigurationScope;
 import com.company.leadershipintelligence.domain.enums.ConfigurationStatus;
 import com.company.leadershipintelligence.domain.exception.ScoringErrorCode;
@@ -58,11 +59,13 @@ public class ConfigurationService {
     private final TenantScopedCache<CachedConfiguration> cache;
     private final ObjectMapper json;
     private final Clock clock;
+    private final OrganizationService organizations;
 
     public ConfigurationService(ScoringConfigurationRepository configurations, ScoringConfigurationVersionRepository versions,
                                 ScoringConfigurationAuditRepository audit, ConfigurationDocumentParser parser,
                                 ConfigurationMerger merger, TenantScopedCache<CachedConfiguration> cache, ObjectMapper json,
-                                Clock clock) {
+                                Clock clock, OrganizationService organizations) {
+        this.organizations = organizations;
         this.configurations = configurations;
         this.versions = versions;
         this.audit = audit;
@@ -76,6 +79,9 @@ public class ConfigurationService {
     @Transactional
     public ConfigurationVersionView createDraft(Caller caller, ConfigurationTarget target, String name, String payload) {
         authorize(caller, target);
+        if (target.scope() == ConfigurationScope.ORGANIZATION) {
+            organizations.requireActive(target.tenantId(), target.scopeId());
+        }
         JsonNode document = readObject(payload);
         Instant now = clock.instant();
         String tenant = target.tenantId() == null ? null : target.tenantId().value();

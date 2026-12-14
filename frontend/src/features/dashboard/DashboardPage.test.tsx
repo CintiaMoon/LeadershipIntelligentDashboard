@@ -7,7 +7,7 @@ import { configureApi } from '@/services/api/client';
 import { useSession } from '@/stores/session';
 import * as f from '@/tests/fixtures';
 import { ORIGIN, dashboardHandlers } from '@/tests/msw';
-import { renderRoutes } from '@/tests/utils';
+import { adminPrincipal, renderRoutes } from '@/tests/utils';
 import { DashboardPage } from './DashboardPage';
 
 const server = setupServer();
@@ -136,8 +136,15 @@ describe('DashboardPage', () => {
 
   it('explains when the account has no organization', () => {
     useSession.setState({ organizationId: null });
-    renderRoutes(routes, { route: '/dashboard' });
+    renderRoutes(routes, { route: '/dashboard', auth: { principal: { ...adminPrincipal, organizations: [] } } });
+    expect(screen.getByRole('link', { name: 'Add an organization' })).toHaveAttribute('href', '/organizations');
+  });
+
+  it('tells someone who cannot add an organization whom to ask', () => {
+    useSession.setState({ organizationId: null });
+    renderRoutes(routes, { route: '/dashboard', auth: { principal: { ...adminPrincipal, organizations: [], roles: ['VIEWER'] } } });
     expect(screen.getByText('No organization available')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Add an organization' })).not.toBeInTheDocument();
   });
 
   it('shows no comparison change when the latest run is not comparable', async () => {

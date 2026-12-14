@@ -1,5 +1,6 @@
 package com.company.leadershipintelligence.api.controller;
 
+import com.company.leadershipintelligence.service.organization.OrganizationService;
 import com.company.leadershipintelligence.api.request.RosterRequests.CreatePerson;
 import com.company.leadershipintelligence.api.request.RosterRequests.CreateTeam;
 import com.company.leadershipintelligence.api.request.RosterRequests.RenameTeam;
@@ -45,8 +46,10 @@ public class RosterController {
 
     private final RosterService roster;
     private final MemberService members;
+    private final OrganizationService organizations;
 
-    public RosterController(RosterService roster, MemberService members) {
+    public RosterController(RosterService roster, MemberService members, OrganizationService organizations) {
+        this.organizations = organizations;
         this.members = members;
         this.roster = roster;
     }
@@ -98,6 +101,7 @@ public class RosterController {
         if (!person.active()) {
             throw new ScoringException(ScoringErrorCode.ROSTER_INVALID, "an inactive person cannot be invited", Map.of());
         }
+        organizations.requireActive(user.tenantId(), person.organizationId());
         MemberView invited = members.invite(actor, user.tenantId().value(), person.email(), List.of("RESPONDENT"), List.of(person.organizationId()), Callers.client(http));
         return new MemberResponse(invited.id(), invited.email(), invited.displayName(), invited.status(), List.copyOf(invited.roles()),
                 List.copyOf(invited.organizationIds()), invited.createdAt(), invited.updatedAt());

@@ -86,6 +86,7 @@ function appRoutes(): RouteObject[] {
       { path: 'questionnaires', lazy: async () => ({ Component: manager((await import('@/features/questionnaires/QuestionnaireListPage')).QuestionnaireListPage) }) },
       { path: 'questionnaires/new', lazy: async () => ({ Component: manager((await import('@/features/questionnaires/NewQuestionnairePage')).NewQuestionnairePage) }) },
       { path: 'questionnaires/:questionnaireId', lazy: async () => ({ Component: manager((await import('@/features/questionnaires/BuilderPage')).BuilderPage) }) },
+      { path: 'organizations', lazy: async () => ({ Component: manager((await import('@/features/organizations/OrganizationsPage')).OrganizationsPage) }) },
       { path: 'people', lazy: async () => ({ Component: manager((await import('@/features/roster/PeoplePage')).PeoplePage) }) },
       { path: 'assessment-runs', lazy: async () => ({ Component: manager((await import('@/features/runs/RunListPage')).RunListPage) }) },
       { path: 'assessment-runs/new', lazy: async () => ({ Component: manager((await import('@/features/runs/StartRunPage')).StartRunPage) }) },

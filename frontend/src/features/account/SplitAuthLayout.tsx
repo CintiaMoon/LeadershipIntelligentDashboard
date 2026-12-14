@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { brand } from '@/brand';
 import { BrandMark } from '@/components/ui/BrandMark';
+import { HomeLink } from './HomeLink';
 
 const POINTS = [
   { title: 'Understand your people', text: 'Bring every leadership perspective into focus.' },
@@ -110,11 +111,8 @@ export function SplitAuthLayout({
       </aside>
 
       <div className="flex min-h-screen flex-col px-6 py-6 sm:px-12">
-        <div className="flex items-center justify-between gap-4">
-          <Link to="/" className="flex items-center gap-2 lg:invisible" aria-label={`${brand.name}, home`}>
-            <BrandMark className="size-8" />
-            <span className="font-display text-lg font-semibold">{brand.name}</span>
-          </Link>
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <HomeLink />
           <p className="text-xs text-ink-soft">
             {switchText}{' '}
             <Link to={switchTo} className="font-medium text-accent-ink underline-offset-2 hover:underline">

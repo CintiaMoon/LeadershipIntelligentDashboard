@@ -13,7 +13,7 @@ import java.util.Set;
  * The authenticated caller as the services read it (decisions D19, D20, D69; specv3.md Section 25.1). The tenant is the company of the
  * caller's membership or API token and nothing else: it is never taken from a body, header value or path. Unknown role names are
  * ignored. {@code allOrganizations} means the caller is not limited to a list of organizations (a membership or token without one):
- * it may name an organization that does not exist yet, and {@code organizationIds} then holds the ones that exist.
+ * it may create organizations (decision D75), and {@code organizationIds} then holds the ones that exist.
  */
 public record CurrentUser(TenantId tenantId, String subject, Set<Role> roles, Set<String> organizationIds, boolean allOrganizations) {
 

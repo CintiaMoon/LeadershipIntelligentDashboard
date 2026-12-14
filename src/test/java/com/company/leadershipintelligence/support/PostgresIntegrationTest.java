@@ -66,4 +66,11 @@ public abstract class PostgresIntegrationTest {
     protected void tenant(String id) {
         jdbc.update("insert into tenant (id, name) values (?, ?) on conflict do nothing", id, id);
     }
+
+    /** Organizations are created on purpose (decision D75): what a test scores or staffs has to exist first. */
+    protected void organization(String tenant, String... ids) {
+        for (String id : ids) {
+            jdbc.update("insert into organization (id, tenant_id, name) values (?, ?, ?) on conflict (tenant_id, id) do nothing", id, tenant, id);
+        }
+    }
 }

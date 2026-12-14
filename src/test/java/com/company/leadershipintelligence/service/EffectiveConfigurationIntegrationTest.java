@@ -61,6 +61,7 @@ class EffectiveConfigurationIntegrationTest extends PostgresIntegrationTest {
     @Test
     void thePlatformDefaultAloneIsTheEffectiveConfiguration() {
         tenant("eff-1");
+        organization("eff-1", "org-1");
         platformDefault();
         EffectiveConfiguration c = effective.resolve(new TenantId("eff-1"), null, null);
         assertThat(toleranceOf(c)).isEqualTo("0.0001");
@@ -73,6 +74,7 @@ class EffectiveConfigurationIntegrationTest extends PostgresIntegrationTest {
     @Test
     void precedenceRunsPlatformTemplateOrganizationTenant() {
         tenant("eff-2");
+        organization("eff-2", "org-1");
         TenantId t = new TenantId("eff-2");
         platformDefault();
         activate(caller("eff-2"), ConfigurationTarget.template(t, "tpl-1"), tolerance("0.0002"));
@@ -94,7 +96,9 @@ class EffectiveConfigurationIntegrationTest extends PostgresIntegrationTest {
     @Test
     void anOverrideChangesOnlyItsOwnTenantAndOnlyTheFieldsItNames() {
         tenant("eff-3");
+        organization("eff-3", "org-1");
         tenant("eff-4");
+        organization("eff-4", "org-1");
         platformDefault();
         activate(caller("eff-3"), ConfigurationTarget.tenant(new TenantId("eff-3")),
                 "{\"dimensions\":{\"settings\":{\"TEAM_HEALTH\":{\"requiredCoverage\":0.5}}}}");
@@ -112,6 +116,7 @@ class EffectiveConfigurationIntegrationTest extends PostgresIntegrationTest {
     @Test
     void anOverrideThatBreaksTheMergedConfigurationCannotBeActivated() {
         tenant("eff-5");
+        organization("eff-5", "org-1");
         platformDefault();
         Caller c = caller("eff-5");
         ConfigurationVersionView draft = configurations.createDraft(c, ConfigurationTarget.tenant(new TenantId("eff-5")), "t",
@@ -123,6 +128,7 @@ class EffectiveConfigurationIntegrationTest extends PostgresIntegrationTest {
     @Test
     void withoutAnyActiveLayerNothingResolves() {
         tenant("eff-6");
+        organization("eff-6", "org-1");
         assertThatThrownBy(() -> effective.resolve(new TenantId("eff-6"), null, null)).isInstanceOfSatisfying(ScoringException.class,
                 e -> assertThat(e.code()).isEqualTo(ScoringErrorCode.CONFIGURATION_VERSION_NOT_FOUND));
     }
@@ -130,6 +136,7 @@ class EffectiveConfigurationIntegrationTest extends PostgresIntegrationTest {
     @Test
     void pausingAnOverrideRemovesItImmediately() {
         tenant("eff-7");
+        organization("eff-7", "org-1");
         platformDefault();
         ConfigurationVersionView override = activate(caller("eff-7"), ConfigurationTarget.tenant(new TenantId("eff-7")), tolerance("0.0009"));
         assertThat(toleranceOf(effective.resolve(new TenantId("eff-7"), null, null))).isEqualTo("0.0009");
@@ -140,6 +147,7 @@ class EffectiveConfigurationIntegrationTest extends PostgresIntegrationTest {
     @Test
     void anOverrideWithAFutureEffectiveDateAppliesOnlyFromThatInstant() {
         tenant("eff-8");
+        organization("eff-8", "org-1");
         platformDefault();
         Instant later = clock.instant().plus(Duration.ofHours(2));
         activate(caller("eff-8"), ConfigurationTarget.tenant(new TenantId("eff-8")), tolerance("0.0005"), new Approval("approver", later));
@@ -156,6 +164,7 @@ class EffectiveConfigurationIntegrationTest extends PostgresIntegrationTest {
     @Test
     void secondResolutionIsServedFromTheCache() {
         tenant("eff-9");
+        organization("eff-9", "org-1");
         platformDefault();
         long hitsBefore = effectiveCache.stats().hitCount();
         EffectiveConfiguration first = effective.resolve(new TenantId("eff-9"), null, null);

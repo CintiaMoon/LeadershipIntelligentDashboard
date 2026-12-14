@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
 import { useAuth } from '@/app/providers/auth-context';
 import { brand } from '@/brand';
@@ -7,6 +7,7 @@ import { Breadcrumbs } from './Breadcrumbs';
 import { BrandMark } from '@/components/ui/BrandMark';
 import { Button } from '@/components/ui/Button';
 import { isPlatformAdmin, isRespondent } from '@/services/auth/principal';
+import { useOrganizations } from '@/services/queries/hooks';
 import { useSession } from '@/stores/session';
 import { useTheme } from '@/stores/theme';
 import { humanizeCode } from '@/utils/presentation';
@@ -29,6 +30,7 @@ const iconPaths: Record<NavIcon, string> = {
   answer: 'M5 4h14v16H5V4Zm3 5h8M8 13h8M8 17h5',
   members: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 9v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1',
   tokens: 'M15 7a4 4 0 1 1-3.9 4.9L4 19v-3l2-1v-2h2l3.1-3.1A4 4 0 0 1 15 7Zm1 1.5h.01',
+  organizations: 'M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16M14 10h5a1 1 0 0 1 1 1v10M3 21h18M8 8h2m-2 4h2m-2 4h2',
   audit: 'M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3Zm-3 9 2 2 4-4',
 };
 
@@ -63,73 +65,31 @@ function ThemeToggle() {
   );
 }
 
-/** Names an organization that does not exist yet; it is created the first time something is saved in it (decision D20). */
-function NewOrganization({ onAdd }: { onAdd: (organizationId: string) => void }) {
-  const [open, setOpen] = useState(false);
-  const [value, setValue] = useState('');
-  if (!open) {
-    return (
-      <Button variant="ghost" onClick={() => setOpen(true)}>
-        New organization
-      </Button>
-    );
-  }
-  const submit = () => {
-    const id = value.trim();
-    if (id) onAdd(id);
-    setValue('');
-    setOpen(false);
-  };
-  return (
-    <form
-      className="flex items-center gap-2 text-sm"
-      onSubmit={(e) => {
-        e.preventDefault();
-        submit();
-      }}
-    >
-      <label className="flex items-center gap-2 text-ink-soft">
-        <span>Organization id</span>
-        <input
-          autoFocus
-          value={value}
-          onChange={(e) => setValue(e.target.value)}
-          maxLength={64}
-          className="min-h-9 w-40 rounded-md border border-line bg-surface px-2 text-sm text-ink"
-        />
-      </label>
-      <Button type="submit" variant="secondary">
-        Use
-      </Button>
-      <Button variant="ghost" onClick={() => setOpen(false)}>
-        Cancel
-      </Button>
-    </form>
-  );
-}
-
 export function AppLayout() {
   const { principal, signOut, company, account } = useAuth();
   const organizationId = useSession((s) => s.organizationId);
   const setOrganization = useSession((s) => s.setOrganization);
-  const extraOrganizations = useSession((s) => s.extraOrganizations);
-  const addOrganization = useSession((s) => s.addOrganization);
-  // a member who is not limited to a list may also name an organization that does not exist yet
-  const mayNameNew = company?.allOrganizations === true;
-  const organizations = useMemo(
-    () => (mayNameNew ? [...new Set([...(principal?.organizations ?? []), ...extraOrganizations])] : (principal?.organizations ?? [])),
-    [principal, extraOrganizations, mayNameNew],
-  );
   const platform = isPlatformAdmin(principal);
   const respondent = isRespondent(principal);
+  // names and status come from the server; until they arrive (or if they cannot), the ids of the membership stand in
+  const { data: listed, isLoading: listing } = useOrganizations(!!company && !platform && !respondent);
+  const options = useMemo(
+    () =>
+      listed
+        ? // the ones that take new work first, so the default selection is never an archived one while there is another
+          [...listed].sort((a, b) => Number(a.status === 'ARCHIVED') - Number(b.status === 'ARCHIVED')).map((o) => ({ id: o.id as string, label: o.status === 'ARCHIVED' ? `${o.name} (archived)` : (o.name as string) }))
+        : (principal?.organizations ?? []).map((id) => ({ id, label: id })),
+    [listed, principal],
+  );
 
   // Keep the selection valid for this user: default to the first organization, drop one the user may not reach.
   useEffect(() => {
-    if (!principal) return;
-    if (!organizationId || !organizations.includes(organizationId)) {
-      setOrganization(organizations[0] ?? null);
+    // the default waits for the list, which says which organizations are archived
+    if (!principal || listing) return;
+    if (!organizationId || !options.some((o) => o.id === organizationId)) {
+      setOrganization(options[0]?.id ?? null);
     }
-  }, [principal, organizations, organizationId, setOrganization]);
+  }, [principal, listing, options, organizationId, setOrganization]);
 
   return (
     <div className="min-h-screen lg:flex">
@@ -165,18 +125,17 @@ export function AppLayout() {
                   className="min-h-9 rounded-md border border-line bg-surface px-2 text-sm text-ink"
                   value={organizationId ?? ''}
                   onChange={(e) => setOrganization(e.target.value || null)}
-                  disabled={organizations.length === 0}
+                  disabled={options.length === 0}
                 >
-                  {organizations.length === 0 && <option value="">None available</option>}
-                  {organizations.map((id) => (
-                    <option key={id} value={id}>
-                      {id}
+                  {options.length === 0 && <option value="">None available</option>}
+                  {options.map((o) => (
+                    <option key={o.id} value={o.id}>
+                      {o.label}
                     </option>
                   ))}
                 </select>
               </label>
             )}
-            {mayNameNew && <NewOrganization onAdd={addOrganization} />}
             {company && (
               <p className="flex items-center gap-2 text-sm">
                 <span className="font-medium" data-testid="company-name">{company.name}</span>

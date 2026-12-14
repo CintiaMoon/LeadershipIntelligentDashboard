@@ -157,6 +157,7 @@ class PlatformTenantsApiIntegrationTest extends PostgresIntegrationTest {
         configurations.activate(platform, draft.id(), new Approval("approver", null));
 
         create("newco", "New Company");
+        organization("newco", "org-1");
         String request = "{\"assessment\":{\"organizationId\":\"org-1\",\"templateId\":\"tpl-1\",\"templateVersion\":\"1\",\"status\":\"COMPLETED\","
                 + "\"completedAt\":\"2026-11-01T09:00:00Z\"},\"inputs\":[{\"questionId\":\"Q01\",\"answer\":4},{\"questionId\":\"Q02\",\"answer\":\"OFTEN\"},"
                 + "{\"questionId\":\"Q03\",\"answer\":true},{\"questionId\":\"Q04\",\"answer\":\"fine\"},{\"questionId\":\"Q05\",\"answer\":60}]}";

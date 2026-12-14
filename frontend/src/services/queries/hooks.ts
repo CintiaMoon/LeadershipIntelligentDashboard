@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, type AssessmentListParams, type ReportParams, type RunListParams, type TrendParams } from '@/services/api/endpoints';
 import type {
   CalculateRequest,
+  CreateOrganizationRequest,
   CreatePersonRequest,
   CreateTenantRequest,
   CreateTeamRequest,
@@ -192,3 +193,18 @@ export function useSubmitAnswers() {
     },
   });
 }
+
+// ---------------- organizations (decision D75) ----------------
+
+export const useOrganizations = (enabled = true) =>
+  useQuery({ queryKey: queryKeys.organizations, queryFn: ({ signal }) => api.organizations(signal), enabled });
+
+function useOrganizationMutation<T>(mutationFn: (variables: T) => Promise<unknown>) {
+  const client = useQueryClient();
+  return useMutation({ mutationFn, onSuccess: () => client.invalidateQueries({ queryKey: queryKeys.organizations }) });
+}
+
+export const useCreateOrganization = () => useOrganizationMutation((request: CreateOrganizationRequest) => api.createOrganization(request));
+export const useRenameOrganization = () => useOrganizationMutation((v: { id: string; name: string }) => api.renameOrganization(v.id, v.name));
+export const useArchiveOrganization = () => useOrganizationMutation((id: string) => api.archiveOrganization(id));
+export const useRestoreOrganization = () => useOrganizationMutation((id: string) => api.restoreOrganization(id));

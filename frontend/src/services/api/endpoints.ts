@@ -23,6 +23,8 @@ import type {
   QuestionnaireDetail,
   QuestionnaireDocument,
   TeamView,
+  OrganizationView,
+  CreateOrganizationRequest,
   PersonView,
   CreateTeamRequest,
   CreatePersonRequest,
@@ -118,6 +120,11 @@ export const api = {
   duplicateQuestionnaire: (id: string) => apiFetch<QuestionnaireDetail>(`/questionnaires/${enc(id)}/duplicate`, { method: 'POST' }),
 
   // roster and assessment runs (decision D48)
+  organizations: (signal?: AbortSignal) => apiFetch<OrganizationView[]>('/organizations', { signal }),
+  createOrganization: (request: CreateOrganizationRequest) => apiFetch<OrganizationView>('/organizations', { method: 'POST', body: request }),
+  renameOrganization: (id: string, name: string) => apiFetch<OrganizationView>(`/organizations/${enc(id)}`, { method: 'PUT', body: { name } }),
+  archiveOrganization: (id: string) => apiFetch<OrganizationView>(`/organizations/${enc(id)}/archive`, { method: 'POST' }),
+  restoreOrganization: (id: string) => apiFetch<OrganizationView>(`/organizations/${enc(id)}/restore`, { method: 'POST' }),
   teams: (organizationId?: string, signal?: AbortSignal) => apiFetch<TeamView[]>('/teams', { query: { organizationId }, signal }),
   createTeam: (request: CreateTeamRequest) => apiFetch<TeamView>('/teams', { method: 'POST', body: request }),
   renameTeam: (teamId: string, name: string) => apiFetch<TeamView>(`/teams/${enc(teamId)}`, { method: 'PUT', body: { name } }),

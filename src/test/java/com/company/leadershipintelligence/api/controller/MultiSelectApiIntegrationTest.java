@@ -46,6 +46,7 @@ class MultiSelectApiIntegrationTest extends PostgresIntegrationTest {
     @BeforeEach
     void platformDefaultWithAMultiSelectQuestion() throws Exception {
         tenant("ms-a");
+        organization("ms-a", "org-1");
         ObjectNode document = ConfigurationSamples.sampleDocument();
         ObjectNode question = document.withArray("questions").addObject();
         question.put("id", "Q06").put("type", "MULTI_SELECT").put("missingPolicy", "IGNORE");

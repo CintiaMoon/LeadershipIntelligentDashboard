@@ -1,5 +1,7 @@
 package com.company.leadershipintelligence.service;
 
+import com.company.leadershipintelligence.domain.valueobject.TenantId;
+import com.company.leadershipintelligence.service.organization.OrganizationService;
 import com.company.leadershipintelligence.repository.persistence.entity.AnswerRow;
 import com.company.leadershipintelligence.repository.persistence.entity.AssessmentRow;
 import com.company.leadershipintelligence.repository.persistence.entity.NewFailedRun;
@@ -23,7 +25,10 @@ public class RunRecorder {
     private final AssessmentStore assessments;
     private final ScoringRunStore runs;
 
-    public RunRecorder(AssessmentStore assessments, ScoringRunStore runs) {
+    private final OrganizationService organizations;
+
+    public RunRecorder(AssessmentStore assessments, ScoringRunStore runs, OrganizationService organizations) {
+        this.organizations = organizations;
         this.assessments = assessments;
         this.runs = runs;
     }
@@ -39,7 +44,8 @@ public class RunRecorder {
     public void recordCalculation(String tenantId, String organizationId, String templateId, int templateVersion,
                                   AssessmentRow assessment, SnapshotRow snapshot, List<AnswerRow> answers, NewRun run,
                                   List<NewRun> teamRuns) {
-        assessments.register(tenantId, organizationId, templateId, templateVersion);
+        organizations.requireActive(new TenantId(tenantId), organizationId);
+        assessments.register(tenantId, templateId, templateVersion);
         assessments.insertAssessment(assessment);
         assessments.insertSnapshot(snapshot, answers);
         runs.insert(run);
@@ -54,6 +60,7 @@ public class RunRecorder {
     /** An organization run first, then the team runs that point to it, in one transaction. */
     @Transactional
     public void recordRuns(NewRun run, List<NewRun> teamRuns) {
+        organizations.requireActive(new TenantId(run.tenantId()), run.organizationId());
         runs.insert(run);
         teamRuns.forEach(runs::insert);
     }
