@@ -133,8 +133,7 @@ public class QuestionnaireStore {
      */
     @Transactional
     public void registerTemplate(String tenantId, String id, String name, int version) {
-        jdbc.update("insert into assessment_template (id, tenant_id, name) values (?, ?, ?) on conflict (id) do update set name = excluded.name "
-                + "where assessment_template.tenant_id = excluded.tenant_id", id, tenantId, name);
+        jdbc.update("insert into assessment_template (id, tenant_id, name) values (?, ?, ?) on conflict (tenant_id, id) do update set name = excluded.name", id, tenantId, name);
         jdbc.update("insert into assessment_template_version (template_id, version, tenant_id) values (?, ?, ?) on conflict do nothing",
                 id, version, tenantId);
     }

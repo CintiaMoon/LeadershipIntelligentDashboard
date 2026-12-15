@@ -110,6 +110,10 @@ Tenants are created by the platform administrator in the product (see above) or 
 
 Flyway V16 changes the key of `organization` to company and id, and creates any organization a company already refers to (assessments, runs, teams, member and token lists, configuration layers), so existing data keeps working. Take a backup first. **API clients must now create an organization (`POST /api/v1/organizations`) before they score or staff it**; a new id is otherwise 404.
 
+## Upgrading to per-company template ids (decision D76)
+
+Flyway V17 changes the keys of the two assessment template tables to include the company and fills in rows a company was sharing with another. It needs no action and no API change; take a backup first.
+
 ## Verifying a deployment
 
 1. `GET /actuator/health` returns `UP`.

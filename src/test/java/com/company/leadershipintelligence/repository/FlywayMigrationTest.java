@@ -37,13 +37,13 @@ class FlywayMigrationTest extends PostgresIntegrationTest {
 
         var first = flyway.migrate();
         assertThat(first.success).isTrue();
-        assertThat(first.migrationsExecuted).isEqualTo(16);
+        assertThat(first.migrationsExecuted).isEqualTo(17);
         assertThat(flyway.migrate().migrationsExecuted).isZero();
         flyway.validate();
 
         try (Connection c = DriverManager.getConnection(url, POSTGRES.getUsername(), POSTGRES.getPassword())) {
             assertThat(query(c, "select version from flyway_schema_history where success order by installed_rank"))
-                    .containsExactly("1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16");
+                    .containsExactly("1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17");
             assertThat(query(c, "select table_name from information_schema.tables where table_schema = 'public'"))
                     .contains("tenant", "assessment", "assessment_answer", "assessment_snapshot", "scoring_configuration",
                             "scoring_configuration_version", "scoring_run", "scoring_dimension_result", "scoring_contribution",
@@ -129,8 +129,42 @@ class FlywayMigrationTest extends PostgresIntegrationTest {
     }
 
     @Test
+    void templateMigrationGivesEveryCompanyItsOwnTemplateForWhatItAlreadyRefersTo() throws Exception {
+        String database = "flyway_templates";
+        jdbc.execute("drop database if exists " + database);
+        jdbc.execute("create database " + database);
+        String url = POSTGRES.getJdbcUrl().replace("/" + POSTGRES.getDatabaseName(), "/" + database);
+        Flyway.configure().dataSource(url, POSTGRES.getUsername(), POSTGRES.getPassword()).locations("classpath:db/migration")
+                .target("16").load().migrate();
+
+        try (Connection c = DriverManager.getConnection(url, POSTGRES.getUsername(), POSTGRES.getPassword()); Statement s = c.createStatement()) {
+            s.execute("insert into tenant (id, name) values ('t', 't'), ('u', 'u'), ('v', 'v')");
+            s.execute("insert into organization (id, tenant_id, name) values ('o', 't', 'o'), ('o', 'u', 'o')");
+            s.execute("insert into assessment_template (id, tenant_id, name) values ('tpl', 't', 'Kept name')");
+            s.execute("insert into assessment_template_version (template_id, version, tenant_id) values ('tpl', 1, 't')");
+            // company u used t's template and version, and company v added a version under it
+            s.execute("insert into assessment (id, tenant_id, organization_id, template_id, template_version, status, completed_at) "
+                    + "values ('a', 'u', 'o', 'tpl', 1, 'COMPLETED', now())");
+            s.execute("insert into assessment_template_version (template_id, version, tenant_id) values ('tpl', 2, 'v')");
+        }
+
+        Flyway.configure().dataSource(url, POSTGRES.getUsername(), POSTGRES.getPassword()).locations("classpath:db/migration").load().migrate();
+
+        try (Connection c = DriverManager.getConnection(url, POSTGRES.getUsername(), POSTGRES.getPassword()); Statement s = c.createStatement()) {
+            assertThat(query(c, "select tenant_id || '/' || id || '/' || name from assessment_template order by tenant_id"))
+                    .containsExactly("t/tpl/Kept name", "u/tpl/tpl", "v/tpl/tpl");
+            assertThat(query(c, "select tenant_id || '/' || template_id || '/' || version from assessment_template_version order by tenant_id"))
+                    .containsExactly("t/tpl/1", "u/tpl/1", "v/tpl/2");
+            // a company can no longer refer to a version it does not have
+            org.assertj.core.api.Assertions.assertThatThrownBy(() -> s.execute("insert into assessment (id, tenant_id, organization_id, "
+                    + "template_id, template_version, status, completed_at) values ('b', 'u', 'o', 'tpl', 2, 'COMPLETED', now())"))
+                    .isInstanceOf(java.sql.SQLException.class).hasMessageContaining("fk_assessment_template_version");
+        }
+    }
+
+    @Test
     void theApplicationSchemaIsTheMigratedSchema() {
         Integer applied = jdbc.queryForObject("select count(*) from flyway_schema_history where success", Integer.class);
-        assertThat(applied).isEqualTo(16);
+        assertThat(applied).isEqualTo(17);
     }
 }
