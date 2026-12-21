@@ -84,7 +84,7 @@ export function SplitAuthLayout({
             <span aria-hidden="true" className="h-px w-8 bg-accent" />
             Clarity to lead.
           </p>
-          <p className="mt-4 font-display text-4xl xl:text-5xl font-medium leading-[1.1] tracking-tight">Better leadership. Stronger organizations.</p>
+          <p className="mt-4 font-display text-4xl xl:text-5xl font-bold leading-[1.1] tracking-tight">Better leadership. Stronger organizations.</p>
           <p className="mt-3 text-sm text-ink-soft">Turn leadership insight into meaningful action. Connect your people, understand your teams, and lead with confidence.</p>
           <Compass />
           <ul className="space-y-3">
@@ -123,7 +123,7 @@ export function SplitAuthLayout({
 
         <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-4">
           <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-accent-ink">{eyebrow}</p>
-          <h1 className="mt-2 font-display text-3xl font-medium tracking-tight">{title}</h1>
+          <h1 className="mt-2 font-display text-3xl font-bold tracking-tight">{title}</h1>
           {subtitle && <p className="mt-2 text-sm text-ink-soft">{subtitle}</p>}
           <div className="mt-5 space-y-4">{children}</div>
           {note && <p className="mt-4 text-center text-xs text-ink-faint">{note}</p>}

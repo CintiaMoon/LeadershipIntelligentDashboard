@@ -5,6 +5,7 @@ import { linkButtonClass } from '@/components/ui/Button';
 import { canManageAssessments } from '@/services/auth/principal';
 import { ResponsesPanel } from '@/components/responses/ResponsesPanel';
 import { LisHero } from '@/components/score/LisHero';
+import { ScoreSnapshot } from '@/components/score/ScoreSnapshot';
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/StateViews';
 import { QuerySection } from '@/components/ui/QuerySection';
 import { useEntityNames } from '@/services/queries/entityNames';
@@ -165,6 +166,18 @@ function TeamOrOrganization({
               bands={data.catalog.data?.lisBands ?? []}
               history={history.map((p) => p.run?.leadershipIntelligenceScore)}
               templateName={data.latest?.templateId ? entities.template(data.latest.templateId) : undefined}
+            />
+          )
+        }
+      </QuerySection>
+
+      <QuerySection query={data.run} label="the score overview">
+        {() =>
+          data.run.data && (
+            <ScoreSnapshot
+              result={data.run.data}
+              dimensionName={(key) => names.dimension(key).name}
+              change={!data.scoped && data.latest?.comparable ? data.latest.change : undefined}
             />
           )
         }

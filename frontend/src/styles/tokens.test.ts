@@ -30,9 +30,9 @@ function blockOf(start: RegExp): string {
   throw new Error('unbalanced braces');
 }
 
-const dark = { ...declarations(blockOf(/@theme\s*\{/)), ...declarations(blockOf(/^:root\s*\{/m)) };
-const light = { ...dark, ...declarations(blockOf(/:root\[data-theme="light"\]/)) };
-const lightOnly = declarations(blockOf(/:root\[data-theme="light"\]/));
+const light = { ...declarations(blockOf(/@theme\s*\{/)), ...declarations(blockOf(/^:root\s*\{/m)) };
+const dark = { ...light, ...declarations(blockOf(/:root\[data-theme="dark"\]/)) };
+const darkOnly = declarations(blockOf(/:root\[data-theme="dark"\]/));
 
 function luminance(hex: string): number {
   const channel = (i: number) => {
@@ -59,13 +59,13 @@ const PAIRS: [string, string][] = [
 ];
 
 describe('design tokens', () => {
-  it('defines every colour token for the light theme as well as the dark one', () => {
-    const colourTokens = Object.keys(dark).filter((k) => k.startsWith('--color-') || k.startsWith('--chart-'));
+  it('defines every colour token for the dark theme as well as the light one', () => {
+    const colourTokens = Object.keys(light).filter((k) => k.startsWith('--color-') || k.startsWith('--chart-'));
     expect(colourTokens.length).toBeGreaterThan(30);
-    expect(Object.keys(lightOnly).filter((k) => k.startsWith('--color-') || k.startsWith('--chart-')).sort()).toEqual(colourTokens.sort());
+    expect(Object.keys(darkOnly).filter((k) => k.startsWith('--color-') || k.startsWith('--chart-')).sort()).toEqual(colourTokens.sort());
   });
 
-  for (const [name, theme] of [['dark', dark], ['light', light]] as const) {
+  for (const [name, theme] of [['light', light], ['dark', dark]] as const) {
     it(`keeps every text and background pair readable in the ${name} theme`, () => {
       for (const [text, background] of PAIRS) {
         const ratio = contrast(theme[`--color-${text}`]!, theme[`--color-${background}`]!);
@@ -86,7 +86,7 @@ describe('design tokens', () => {
       ...Object.values(chartColors.dimensions), ...Object.values(chartColors.severity)];
     for (const value of values) {
       expect(value).toMatch(/^var\(--chart-[a-z-]+\)$/);
-      expect(dark[value.slice(4, -1)], `${value} is defined`).toBeDefined();
+      expect(light[value.slice(4, -1)], `${value} is defined`).toBeDefined();
     }
   });
 });
