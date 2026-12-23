@@ -4,19 +4,19 @@ export type Theme = 'dark' | 'light';
 
 const KEY = 'lis.theme';
 
-/** Dark is the default (decision D51); the choice is a per-browser convenience, so every storage access is guarded. */
+/** Light is the default (the look of the landing page); the choice is a per-browser convenience, so every storage access is guarded. */
 export function readStoredTheme(): Theme {
   try {
-    return window.localStorage.getItem(KEY) === 'light' ? 'light' : 'dark';
+    return window.localStorage.getItem(KEY) === 'dark' ? 'dark' : 'light';
   } catch {
-    return 'dark';
+    return 'light';
   }
 }
 
 function apply(theme: Theme) {
   const root = document.documentElement;
-  if (theme === 'light') {
-    root.setAttribute('data-theme', 'light');
+  if (theme === 'dark') {
+    root.setAttribute('data-theme', 'dark');
   } else {
     root.removeAttribute('data-theme');
   }

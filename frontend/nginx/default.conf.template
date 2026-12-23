@@ -38,6 +38,12 @@ server {
     try_files $uri =404;
   }
 
+  # files that do not exist must be a 404, never the HTML shell (a script or manifest answered with HTML fails with a MIME error)
+  location ~* \.(js|mjs|css|map|webmanifest|json|png|jpe?g|svg|ico|woff2?)$ {
+    expires -1;
+    try_files $uri =404;
+  }
+
   # the application shell must always be revalidated so a new release is picked up
   location / {
     expires -1;

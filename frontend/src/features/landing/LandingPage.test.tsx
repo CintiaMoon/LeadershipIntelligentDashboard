@@ -11,7 +11,7 @@ describe('the landing page at the root of the site', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/how your teams are really led/i);
     expect(screen.getAllByRole('link', { name: 'Sign in' })[0]).toHaveAttribute('href', '/login');
     expect(screen.getAllByRole('link', { name: 'Create an account' })[0]).toHaveAttribute('href', '/register');
-    expect(screen.getByRole('heading', { name: 'Four dimensions, one score' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Everything that shapes how a team is led' })).toBeInTheDocument();
   });
 
   it('is not the page a visitor reaches at any other address: the application still asks for a sign-in', () => {

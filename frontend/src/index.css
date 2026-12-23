@@ -1,53 +1,130 @@
 @import "tailwindcss";
 
 /*
- * Design tokens (decision D51). Dark is the default; light is kept behind a toggle (`data-theme="light"` on <html>, see
- * stores/theme.ts) and every pair of text and background below is checked for contrast in both. Colour is used for meaning
- * only (risk and status); every status also has a label or icon. Components use only these tokens, never a raw colour.
+ * Design tokens (decisions D51, restyled to the landing page look). Light is the default; dark is kept behind a toggle
+ * (`data-theme="dark"` on <html>, see stores/theme.ts) and every pair of text and background below is checked for contrast in
+ * both. Indigo is the brand colour, emerald its partner, slate the neutral. Colour is used for meaning only (risk and status);
+ * every status also has a label or icon. Components use only these tokens, never a raw colour.
  */
 @theme {
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-display: ui-serif, "Iowan Old Style", "Palatino Linotype", Georgia, "Times New Roman", serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  --color-canvas: #050b11;
-  --color-sidebar: #070f16;
-  --color-surface: #0a151e;
-  --color-line: #1a2a37;
-  --color-ink: #eaf0f5;
-  --color-ink-soft: #a3b4c1;
-  --color-ink-faint: #8497a6;
+  --radius-md: 0.625rem;
+  --radius-lg: 0.875rem;
+  --radius-xl: 1.125rem;
 
-  --color-accent: #2fd29a;
-  --color-accent-soft: #0d2a24;
-  --color-accent-ink: #6fe6bb;
-  --color-on-accent: #03140d;
+  --color-canvas: #ffffff;
+  --color-sidebar: #f8fafc;
+  --color-surface: #ffffff;
+  --color-line: #e2e8f0;
+  --color-ink: #0f172a;
+  --color-ink-soft: #475569;
+  --color-ink-faint: #64748b;
 
-  --color-risk-low: #a3b4c1;
-  --color-risk-low-soft: #14212b;
-  --color-risk-medium: #f2b83b;
-  --color-risk-medium-soft: #2b2208;
-  --color-risk-high: #ff9d57;
-  --color-risk-high-soft: #2f1c0b;
-  --color-risk-critical: #ff8080;
-  --color-risk-critical-soft: #341313;
-  --color-ok: #44dd9c;
-  --color-ok-soft: #0c2b20;
+  --color-accent: #4f46e5;
+  --color-accent-soft: #eef2ff;
+  --color-accent-ink: #4338ca;
+  --color-on-accent: #ffffff;
 
-  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.35), 0 1px 3px rgb(0 0 0 / 0.3);
+  --color-risk-low: #475569;
+  --color-risk-low-soft: #f1f5f9;
+  --color-risk-medium: #92400e;
+  --color-risk-medium-soft: #fffbeb;
+  --color-risk-high: #c2410c;
+  --color-risk-high-soft: #fff7ed;
+  --color-risk-critical: #b91c1c;
+  --color-risk-critical-soft: #fef2f2;
+  --color-ok: #047857;
+  --color-ok-soft: #ecfdf5;
+
+  /* the same in both themes: the dark bands, the brand gradient and the four dimension colours of the landing page */
+  --color-navy: #0f172a;
+  --color-navy-raised: #1e293b;
+  --color-on-navy: #ffffff;
+  --color-on-navy-soft: #94a3b8;
+  --color-brand-mid: #6366f1;
+  --color-brand-end: #10b981;
+  --color-dim-health: #10b981;
+  --color-dim-delivery: #6366f1;
+  --color-dim-risk: #f59e0b;
+  --color-dim-load: #0ea5e9;
+
+  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.05), 0 1px 3px rgb(15 23 42 / 0.06);
+  --shadow-pop: 0 24px 60px -12px rgb(49 46 129 / 0.2);
+  --shadow-brand: 0 8px 20px -6px rgb(79 70 229 / 0.45);
 }
 
 /* Chart colours live here too so charts follow the theme (components/charts/palette.ts refers to them by name). */
 :root {
+  color-scheme: light;
+  --chart-score: #4f46e5;
+  --chart-grid: #e2e8f0;
+  --chart-axis: #475569;
+  --chart-team-health: #059669;
+  --chart-delivery-stability: #4f46e5;
+  --chart-technical-risk: #d97706;
+  --chart-leadership-load: #0284c7;
+  --chart-critical: #dc2626;
+  --chart-high: #ea580c;
+  --chart-medium: #d97706;
+  --chart-low: #64748b;
+  --chart-deduction: #ea580c;
+  --chart-suppressed: #d97706;
+}
+
+:root[data-theme="dark"] {
   color-scheme: dark;
-  --chart-score: #2fd29a;
-  --chart-grid: #1a2a37;
-  --chart-axis: #8da0ae;
-  --chart-team-health: #62a8ff;
-  --chart-delivery-stability: #34d399;
-  --chart-technical-risk: #fb923c;
-  --chart-leadership-load: #c792f5;
-  --chart-critical: #ff8080;
+
+  /* Dark theme: the same indigo brand on deep navy slate. */
+  --color-canvas: #0b1120;
+  --color-sidebar: #0f172a;
+  --color-surface: #111a2e;
+  --color-line: #26334a;
+  --color-ink: #f1f5f9;
+  --color-ink-soft: #a8b5c8;
+  --color-ink-faint: #8b9ab0;
+
+  --color-accent: #818cf8;
+  --color-accent-soft: #1e2250;
+  --color-accent-ink: #a5b4fc;
+  --color-on-accent: #0b1120;
+
+  --color-risk-low: #a8b5c8;
+  --color-risk-low-soft: #1a2438;
+  --color-risk-medium: #fbbf24;
+  --color-risk-medium-soft: #2b2208;
+  --color-risk-high: #fb923c;
+  --color-risk-high-soft: #2f1c0b;
+  --color-risk-critical: #fca5a5;
+  --color-risk-critical-soft: #341313;
+  --color-ok: #34d399;
+  --color-ok-soft: #0c2b20;
+
+  --color-navy: #0f172a;
+  --color-navy-raised: #1e293b;
+  --color-on-navy: #ffffff;
+  --color-on-navy-soft: #94a3b8;
+  --color-brand-mid: #6366f1;
+  --color-brand-end: #10b981;
+  --color-dim-health: #10b981;
+  --color-dim-delivery: #6366f1;
+  --color-dim-risk: #f59e0b;
+  --color-dim-load: #0ea5e9;
+
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4), 0 1px 3px rgb(0 0 0 / 0.3);
+  --shadow-pop: 0 24px 60px -12px rgb(0 0 0 / 0.6);
+  --shadow-brand: 0 8px 20px -6px rgb(99 102 241 / 0.5);
+
+  --chart-score: #818cf8;
+  --chart-grid: #26334a;
+  --chart-axis: #94a3b8;
+  --chart-team-health: #34d399;
+  --chart-delivery-stability: #818cf8;
+  --chart-technical-risk: #fbbf24;
+  --chart-leadership-load: #38bdf8;
+  --chart-critical: #f87171;
   --chart-high: #fb923c;
   --chart-medium: #fbbf24;
   --chart-low: #94a3b8;
@@ -55,50 +132,11 @@
   --chart-suppressed: #fbbf24;
 }
 
-:root[data-theme="light"] {
-  color-scheme: light;
-
-  /* Light theme: warm paper rather than pure white, soft slate ink rather than black, one muted teal accent and desaturated
-     status colours, so long reading sessions stay calm. Every text/background pair is checked in tokens.test.ts (WCAG AA). */
-  --color-canvas: #f3f1ec;
-  --color-sidebar: #eceae3;
-  --color-surface: #fbfaf7;
-  --color-line: #dcd8cd;
-  --color-ink: #1f2a37;
-  --color-ink-soft: #4a5565;
-  --color-ink-faint: #5b6573;
-
-  --color-accent: #2c6b62;
-  --color-accent-soft: #dfebe6;
-  --color-accent-ink: #1e4f47;
-  --color-on-accent: #fbfaf7;
-
-  --color-risk-low: #566170;
-  --color-risk-low-soft: #ebe9e4;
-  --color-risk-medium: #7a5810;
-  --color-risk-medium-soft: #f5ebcf;
-  --color-risk-high: #9c4619;
-  --color-risk-high-soft: #f5e0d2;
-  --color-risk-critical: #963030;
-  --color-risk-critical-soft: #f3dcda;
-  --color-ok: #2a664a;
-  --color-ok-soft: #dbebe1;
-
-  --shadow-card: 0 1px 2px rgb(31 42 55 / 0.05), 0 2px 6px rgb(31 42 55 / 0.05);
-
-  --chart-score: #2c6b62;
-  --chart-grid: #dcd8cd;
-  --chart-axis: #5f6975;
-  --chart-team-health: #35557e;
-  --chart-delivery-stability: #2a664a;
-  --chart-technical-risk: #9c4619;
-  --chart-leadership-load: #6f5496;
-  --chart-critical: #963030;
-  --chart-high: #9c4619;
-  --chart-medium: #94700f;
-  --chart-low: #76818f;
-  --chart-deduction: #9c4619;
-  --chart-suppressed: #94700f;
+/* The soft indigo and emerald glow behind the top of the landing page. */
+.landing-glow {
+  background-image:
+    radial-gradient(60% 50% at 10% 0%, color-mix(in srgb, var(--color-brand-mid) 16%, transparent), transparent),
+    radial-gradient(50% 40% at 90% 5%, color-mix(in srgb, var(--color-brand-end) 13%, transparent), transparent);
 }
 
 html {

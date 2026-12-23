@@ -12,7 +12,7 @@ const routes = [{ path: '/', element: <AppLayout />, children: [{ path: 'dashboa
 beforeEach(() => {
   useSession.setState({ organizationId: null });
   window.localStorage.clear();
-  useTheme.getState().setTheme('dark');
+  useTheme.getState().setTheme('light');
 });
 
 describe('AppLayout', () => {
@@ -67,9 +67,9 @@ describe('AppLayout appearance', () => {
   it('switches between the dark and the light theme with a labelled button', async () => {
     renderRoutes(routes, { route: '/dashboard' });
     expect(document.documentElement).not.toHaveAttribute('data-theme');
-    await userEvent.click(screen.getByRole('button', { name: 'Switch to light theme' }));
-    expect(document.documentElement).toHaveAttribute('data-theme', 'light');
     await userEvent.click(screen.getByRole('button', { name: 'Switch to dark theme' }));
+    expect(document.documentElement).toHaveAttribute('data-theme', 'dark');
+    await userEvent.click(screen.getByRole('button', { name: 'Switch to light theme' }));
     expect(document.documentElement).not.toHaveAttribute('data-theme');
   });
 });

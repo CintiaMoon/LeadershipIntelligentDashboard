@@ -42,7 +42,7 @@ export function AccountPage() {
         <Link to="/companies" className="text-sm text-ink-soft hover:text-ink">
           &larr; My companies
         </Link>
-        <h1 className="font-display text-3xl font-semibold tracking-tight">Your account</h1>
+        <h1 className="font-display text-3xl font-bold tracking-tight">Your account</h1>
       </header>
       <Card>
         <CardHeader title="Who you are" />
