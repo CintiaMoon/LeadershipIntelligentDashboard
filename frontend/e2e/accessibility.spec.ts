@@ -13,9 +13,9 @@ async function expectNoViolations(page: Page, what: string) {
   expect(summary, `${what} has accessibility violations`).toEqual([]);
 }
 
-/** The light theme is a stored per-browser choice, so a test sets it before the page loads. */
-async function useLightTheme(page: Page) {
-  await page.addInitScript(() => window.localStorage.setItem('lis.theme', 'light'));
+/** The dark theme is a stored per-browser choice (light is the default), so a test sets it before the page loads. */
+async function useDarkTheme(page: Page) {
+  await page.addInitScript(() => window.localStorage.setItem('lis.theme', 'dark'));
 }
 
 async function signIn(page: Page, persona: RegExp) {
@@ -29,15 +29,16 @@ test.describe('accessibility', () => {
   test('the login page', async ({ page }) => {
     await page.goto('/login');
     await expect(page.getByRole('heading', { name: 'Sign in', level: 1 })).toBeVisible();
+    await expect(page.locator('html')).not.toHaveAttribute('data-theme', /.*/);
     await expectNoViolations(page, 'login');
   });
 
-  test('the login page in the light theme', async ({ page }) => {
-    await useLightTheme(page);
+  test('the login page in the dark theme', async ({ page }) => {
+    await useDarkTheme(page);
     await page.goto('/login');
     await expect(page.getByRole('heading', { name: 'Sign in', level: 1 })).toBeVisible();
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
-    await expectNoViolations(page, 'login (light)');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await expectNoViolations(page, 'login (dark)');
   });
 
   async function scanEverySignedInScreen(page: Page, request: APIRequestContext, theme: string) {
@@ -66,30 +67,30 @@ test.describe('accessibility', () => {
     }
   }
 
-  test('every signed-in screen has no automated WCAG 2.2 AA violations (dark theme)', async ({ page, request }) => {
-    test.setTimeout(120_000);
-    await scanEverySignedInScreen(page, request, 'dark');
-  });
-
   test('every signed-in screen has no automated WCAG 2.2 AA violations (light theme)', async ({ page, request }) => {
     test.setTimeout(120_000);
-    await useLightTheme(page);
     await scanEverySignedInScreen(page, request, 'light');
+  });
+
+  test('every signed-in screen has no automated WCAG 2.2 AA violations (dark theme)', async ({ page, request }) => {
+    test.setTimeout(120_000);
+    await useDarkTheme(page);
+    await scanEverySignedInScreen(page, request, 'dark');
   });
 
   test('the theme switch works from the keyboard and survives a reload', async ({ page }) => {
     await signIn(page, /^Administrator Full access/);
     await expect(page.locator('html')).not.toHaveAttribute('data-theme', /.*/);
-    const toggle = page.getByRole('button', { name: 'Switch to light theme' });
+    const toggle = page.getByRole('button', { name: 'Switch to dark theme' });
     await toggle.focus();
     await page.keyboard.press('Enter');
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     await page.reload();
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
-    await expect(page.getByRole('button', { name: 'Switch to dark theme' })).toBeVisible();
-    // the colours really change: the page background is light after the switch
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await expect(page.getByRole('button', { name: 'Switch to light theme' })).toBeVisible();
+    // the colours really change: the page background is dark after the switch
     const background = await page.evaluate(() => getComputedStyle(document.body.parentElement as HTMLElement).backgroundColor);
-    expect(background).toBe('rgb(243, 241, 236)');
+    expect(background).toBe('rgb(11, 17, 32)');
   });
 
   test('the not-found page and an error state', async ({ page }) => {

@@ -22,7 +22,7 @@ async function expectNoViolations(page: Page, what: string) {
   expect(summary, `${what} has accessibility violations`).toEqual([]);
 }
 
-for (const theme of ['dark', 'light'] as const) {
+for (const theme of ['light', 'dark'] as const) {
   test.describe(`the account pages, ${theme} theme`, () => {
     test.beforeEach(async ({ page }) => {
       await page.addInitScript((value) => window.localStorage.setItem('lis.theme', value), theme);
@@ -41,8 +41,8 @@ for (const theme of ['dark', 'light'] as const) {
         await page.goto(path);
         await expect(page.getByRole('heading', { name: heading, level: 1 })).toBeVisible();
         // dark is the default and carries no attribute; light sets it
-        if (theme === 'light') await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
-        else await expect(page.locator('html')).not.toHaveAttribute('data-theme', 'light');
+        if (theme === 'dark') await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+        else await expect(page.locator('html')).not.toHaveAttribute('data-theme', 'dark');
         await expectNoViolations(page, `${name} (${theme})`);
         // nothing scrolls sideways on a phone
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);

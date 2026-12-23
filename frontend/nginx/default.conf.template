@@ -33,7 +33,7 @@ server {
   }
 
   # fingerprinted build output never changes under the same name
-  location /assets/ {
+  location ^~ /assets/ {
     expires 1y;
     try_files $uri =404;
   }

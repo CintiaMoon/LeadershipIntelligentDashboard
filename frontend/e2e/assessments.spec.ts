@@ -237,7 +237,7 @@ test.describe('questionnaires, people, runs and the respondent flow', () => {
         const overflow = await on.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
         expect(overflow, `${path} scrolls horizontally on a phone`).toBeLessThanOrEqual(1);
       };
-      if (theme === 'light') await page.addInitScript(() => window.localStorage.setItem('lis.theme', 'light'));
+      if (theme === 'dark') await page.addInitScript(() => window.localStorage.setItem('lis.theme', 'dark'));
 
       // a second, open run so that the respondent form can be scanned
       const admin = await asPersona(request, 'assess-admin');
@@ -296,7 +296,7 @@ test.describe('questionnaires, people, runs and the respondent flow', () => {
       // the respondent screens, in a browser session of their own
       const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
       const rp = await context.newPage();
-      if (theme === 'light') await rp.addInitScript(() => window.localStorage.setItem('lis.theme', 'light'));
+      if (theme === 'dark') await rp.addInitScript(() => window.localStorage.setItem('lis.theme', 'dark'));
       await signIn(rp, /^Respondent Answers the questionnaires/, /\/respond$/);
       await expect(rp.getByRole('heading', { level: 1, name: 'My assessments' })).toBeVisible();
       await rp.waitForLoadState('networkidle');
