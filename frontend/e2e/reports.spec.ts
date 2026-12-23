@@ -102,7 +102,7 @@ test.describe('reports', () => {
 
   for (const theme of ['dark', 'light']) {
     test(`the reports page is accessible and fits a phone (${theme})`, async ({ page }) => {
-      if (theme === 'light') await page.addInitScript(() => window.localStorage.setItem('lis.theme', 'light'));
+      if (theme === 'dark') await page.addInitScript(() => window.localStorage.setItem('lis.theme', 'dark'));
       await signIn(page, /^Administrator Full access/);
       await page.goto('/reports');
       await expect(page.getByText('Choose a report')).toBeVisible();

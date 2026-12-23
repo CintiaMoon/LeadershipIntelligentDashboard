@@ -161,7 +161,7 @@ test.describe('configuration management', () => {
   for (const theme of ['dark', 'light'] as const) {
     test(`the configuration screens have no accessibility violations and fit a phone (${theme})`, async ({ page }) => {
       test.setTimeout(120_000);
-      if (theme === 'light') await page.addInitScript(() => window.localStorage.setItem('lis.theme', 'light'));
+      if (theme === 'dark') await page.addInitScript(() => window.localStorage.setItem('lis.theme', 'dark'));
       await signIn(page, /^Assessments administrator/);
       const visit = async (what: string, path: string, heading: string | RegExp) => {
         await page.goto(path);
@@ -204,7 +204,7 @@ test.describe('forms', () => {
   for (const theme of ['dark', 'light'] as const) {
     test(`the platform administrator edits the numbers and wording with forms (${theme})`, async ({ page }) => {
       test.setTimeout(120_000);
-      if (theme === 'light') await page.addInitScript(() => window.localStorage.setItem('lis.theme', 'light'));
+      if (theme === 'dark') await page.addInitScript(() => window.localStorage.setItem('lis.theme', 'dark'));
       await page.goto('/login');
       await pickPersona(page, /^Platform administrator/);
       await expect(page.getByRole('heading', { name: 'Tenants', level: 1 })).toBeVisible();

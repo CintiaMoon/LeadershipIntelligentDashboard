@@ -81,7 +81,8 @@ test.describe('explainability', () => {
     await signIn(page, /^Administrator Full access/);
     const href = await page.getByRole('link', { name: 'How was this calculated?' }).getAttribute('href');
     await page.getByRole('button', { name: 'Sign out' }).click();
-    await page.goto('/login');
+    // let the sign-out finish before navigating, or the new navigation aborts the one in flight
+    await page.waitForURL(/\/login$/);
     await pickPersona(page, /^Administrator of another tenant/);
     await page.waitForURL(/\/dashboard$/);
     // the same screen, opened inside the company of the other administrator
